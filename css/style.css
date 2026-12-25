@@ -56,3 +56,4 @@ pre { background: #f0f0e8; padding: 0.9rem 1rem; border-radius: 4px; overflow-x:
 pre code { background: none; padding: 0; }
 .note { background: #f5f2e6; border-left: 3px solid #c9a227; padding: 0.75rem 1rem; margin: 1.25rem 0; font-size: 0.92rem; }
 .warning { background: #fbeeea; border-left: 3px solid #b23c2a; padding: 0.75rem 1rem; margin: 1.25rem 0; font-size: 0.92rem; }
+select { margin-top: 0.25rem; padding: 0.4rem; font-size: 1rem; border: 1px solid var(--border); border-radius: 4px; background: #fff; }

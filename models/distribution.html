@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prosperity Distribution Simulator &mdash; CPG Economic Laboratory</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<header>
+  <nav>
+    <a href="../index.html">CPG Economic Laboratory</a>
+    <a href="../methodology.html">Methodology</a>
+    <a href="../data.html">Data</a>
+    <a href="../research.html">Research</a>
+    <a href="../contribute.html">Contribute</a>
+  </nav>
+</header>
+<main>
+  <h1>04 &middot; Prosperity Distribution Simulator</h1>
+  <p class="lede">Examine how alternative allocations of public returns affect household income, public dividends, shared services and wealth concentration.</p>
+
+  <section class="controls">
+    <label>Initial GDP index
+      <input id="initialGdp" type="number" value="100" min="1" step="1"></label>
+    <label>Real GDP growth (%)
+      <input id="realGdpGrowth" type="number" value="1.5" min="-5" max="10" step="0.1"></label>
+    <label>Years
+      <input id="years" type="number" value="30" min="1" max="100" step="1"></label>
+    <label>Initial labour share (%)
+      <input id="initialLabourShare" type="number" value="55" min="0" max="100" step="1"></label>
+    <label>Final labour share (%)
+      <input id="finalLabourShare" type="number" value="52" min="0" max="100" step="1"></label>
+    <label>Household capital share (%)
+      <input id="householdCapitalShare" type="number" value="50" min="0" max="100" step="1"></label>
+    <label>Initial equity (% of GDP)
+      <input id="initialEquityShare" type="number" value="10" min="0" step="1"></label>
+    <label>Annual investment (% of GDP)
+      <input id="annualInvestmentShare" type="number" value="1" min="0" step="0.1"></label>
+    <label>Annual real return (%)
+      <input id="annualReturn" type="number" value="5" min="-20" max="20" step="0.1"></label>
+    <label>Distribution rate (%)
+      <input id="distributionRate" type="number" value="50" min="0" max="100" step="1"></label>
+    <label>Distribution mechanism
+      <select id="mechanism">
+        <option value="universal-cash">Universal cash dividend</option>
+        <option value="targeted-bottom">Targeted cash (bottom half)</option>
+        <option value="proportional">Proportional to income</option>
+        <option value="shared-services">Universal shared services</option>
+        <option value="reinvest">Reinvest (no distribution)</option>
+      </select></label>
+  </section>
+
+  <section>
+    <button id="run">Run simulation</button>
+    <button id="presetBaseline" class="preset">Baseline (universal)</button>
+    <button id="presetTargeted" class="preset">Targeted (bottom half)</button>
+    <button id="presetShared" class="preset">Shared services</button>
+    <button id="presetProportional" class="preset">Proportional</button>
+    <button id="presetReinvest" class="preset">Reinvest</button>
+    <button id="download">Download CSV</button>
+  </section>
+
+  <section>
+    <h2>Gini coefficients over time</h2>
+    <canvas id="chart" height="130"></canvas>
+    <p id="chartNote" style="font-size:0.85rem;color:#5a5a5a;"></p>
+  </section>
+
+  <section>
+    <h2>Summary at horizon</h2>
+    <table id="summary"></table>
+  </section>
+
+  <section>
+    <h2>Decile distribution at horizon</h2>
+    <table id="deciles"></table>
+  </section>
+
+  <p style="font-size:0.85rem;color:#5a5a5a;margin-top:2rem;">
+  Illustrative model. Household income includes labour and a share of capital income; public returns are allocated according to the selected mechanism. Decile shares are calibrated to Australian household disposable income (Gini ~0.30) and wealth (Gini ~0.60) as empirical context. Shared services affect effective income but not cash income. Reinvest shows the counterfactual where public returns accumulate in the fund with no distribution. Excludes participation effects, behavioural responses and general-equilibrium adjustment. Not a forecast.
+  </p>
+</main>
+<script type="module">
+import { simulateDistribution } from '../js/engine/distribution.js';
+
+const $ = (id) => document.getElementById(id);
+const ids = [
+  'initialGdp','realGdpGrowth','years','initialLabourShare','finalLabourShare',
+  'householdCapitalShare','initialEquityShare','annualInvestmentShare',
+  'annualReturn','distributionRate','mechanism',
+];
+const els = Object.fromEntries(ids.map((id) => [id, $(id)]));
+const chartEl = $('chart');
+const chartNote = $('chartNote');
+const summaryEl = $('summary');
+const decilesEl = $('deciles');
+
+let chart;
+let lastStates = null;
+
+function readParams() {
+  return {
+    initialGdp: Number(els.initialGdp.value),
+    realGdpGrowth: Number(els.realGdpGrowth.value) / 100,
+    years: Number(els.years.value),
+    initialLabourShare: Number(els.initialLabourShare.value) / 100,
+    finalLabourShare: Number(els.finalLabourShare.value) / 100,
+    householdCapitalShare: Number(els.householdCapitalShare.value) / 100,
+    initialEquityShare: Number(els.initialEquityShare.value) / 100,
+    annualInvestmentShare: Number(els.annualInvestmentShare.value) / 100,
+    annualReturn: Number(els.annualReturn.value) / 100,
+    distributionRate: Number(els.distributionRate.value) / 100,
+    mechanism: els.mechanism.value,
+  };
+}
+
+function renderSummary(s) {
+  const last = s.at(-1);
+  const pct = (v) => (v * 100).toFixed(2);
+  summaryEl.innerHTML = `
+    <tr><th>Metric (year ${last.year})</th><th>Value</th></tr>
+    <tr><td>Mechanism</td><td>${last.mechanism}</td></tr>
+    <tr><td>Distributed income</td><td>${pct(last.distributedShareOfGdp)}% of GDP, ${pct(last.distributedShareOfHousehold)}% of household income</td></tr>
+    <tr><td>Income Gini (cash)</td><td>${last.incomeGini.toFixed(4)}</td></tr>
+    <tr><td>Effective Gini (incl. services)</td><td>${last.effectiveGini.toFixed(4)}</td></tr>
+    <tr><td>Wealth Gini (baseline)</td><td>${last.wealthGini.toFixed(4)}</td></tr>
+    <tr><td>Bottom 50% share</td><td>${pct(last.bottom50Share)}%</td></tr>
+    <tr><td>Top 10% share</td><td>${pct(last.topDecileShare)}%</td></tr>
+    <tr><td>Top-to-bottom decile ratio</td><td>${last.topToBottomRatio.toFixed(2)}x</td></tr>
+  `;
+}
+
+function renderDeciles(s) {
+  const last = s.at(-1);
+  let html = '<tr><th>Decile</th><th>Cash income</th><th>Effective income</th><th>Cash share</th><th>Cumulative</th></tr>';
+  let cum = 0;
+  for (let i = 0; i < last.decileCashIncome.length; i++) {
+    cum += last.cashShares[i];
+    html += `<tr>
+      <td>${i + 1}</td>
+      <td>${last.decileCashIncome[i].toFixed(2)}</td>
+      <td>${last.decileEffectiveIncome[i].toFixed(2)}</td>
+      <td>${(last.cashShares[i] * 100).toFixed(2)}%</td>
+      <td>${(cum * 100).toFixed(2)}%</td>
+    </tr>`;
+  }
+  decilesEl.innerHTML = html;
+}
+
+function drawChart(s) {
+  if (typeof Chart === 'undefined') {
+    chartNote.textContent = 'Chart.js unavailable (CDN blocked or offline). The tables above are still calculated locally.';
+    return;
+  }
+  chartNote.textContent = '';
+  const labels = s.map((x) => x.year);
+  if (chart) chart.destroy();
+  chart = new Chart(chartEl, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Income Gini (cash)', data: s.map((x) => +x.incomeGini.toFixed(4)), borderColor: '#2e7d32', tension: 0.1 },
+        { label: 'Effective Gini (incl. services)', data: s.map((x) => +x.effectiveGini.toFixed(4)), borderColor: '#1565c0', tension: 0.1 },
+        { label: 'Wealth Gini (baseline)', data: s.map((x) => +x.wealthGini.toFixed(4)), borderColor: '#8d6e63', borderDash: [5, 5], tension: 0.1 },
+      ],
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: 'bottom' } },
+      scales: { y: { title: { display: true, text: 'Gini coefficient' }, min: 0, max: 1 } },
+    },
+  });
+}
+
+function run() {
+  lastStates = simulateDistribution(readParams());
+  renderSummary(lastStates);
+  renderDeciles(lastStates);
+  if (typeof Chart === 'undefined') {
+    chartNote.textContent = 'Loading Chart.js...';
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js';
+    script.onload = () => drawChart(lastStates);
+    script.onerror = () => drawChart(lastStates);
+    document.head.appendChild(script);
+    setTimeout(() => { if (typeof Chart === 'undefined') drawChart(lastStates); }, 4000);
+  } else {
+    drawChart(lastStates);
+  }
+}
+
+const presets = {
+  presetBaseline: { mechanism: 'universal-cash' },
+  presetTargeted: { mechanism: 'targeted-bottom' },
+  presetShared: { mechanism: 'shared-services' },
+  presetProportional: { mechanism: 'proportional' },
+  presetReinvest: { mechanism: 'reinvest' },
+};
+
+function applyPreset(overrides) {
+  const base = {
+    initialGdp: 100, realGdpGrowth: 1.5, years: 30,
+    initialLabourShare: 55, finalLabourShare: 52, householdCapitalShare: 50,
+    initialEquityShare: 10, annualInvestmentShare: 1, annualReturn: 5,
+    distributionRate: 50, mechanism: 'universal-cash',
+  };
+  const merged = { ...base, ...overrides };
+  for (const [k, v] of Object.entries(merged)) {
+    if (els[k]) els[k].value = v;
+  }
+  run();
+}
+
+$('run').addEventListener('click', run);
+for (const [id, overrides] of Object.entries(presets)) {
+  $(id).addEventListener('click', () => applyPreset(overrides));
+}
+
+$('download').addEventListener('click', () => {
+  if (!lastStates) return;
+  const rows = lastStates.map((s) => ({
+    year: s.year,
+    gdp_index: s.gdp.toFixed(2),
+    distributed_pct_gdp: (s.distributedShareOfGdp * 100).toFixed(3),
+    income_gini: s.incomeGini.toFixed(4),
+    effective_gini: s.effectiveGini.toFixed(4),
+    wealth_gini: s.wealthGini.toFixed(4),
+    bottom50_share_pct: (s.bottom50Share * 100).toFixed(2),
+    top10_share_pct: (s.topDecileShare * 100).toFixed(2),
+  }));
+  const header = Object.keys(rows[0]).join(',');
+  const body = rows.map((r) => Object.values(r).join(',')).join('\n');
+  const blob = new Blob([header + '\n' + body], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'cpg-distribution-simulation.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+run();
+</script>
+</body>
+</html>
