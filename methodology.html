@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>methodology, CPG Economic Laboratory</title>
+<title>Methodology &mdash; CPG Economic Laboratory</title>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -17,8 +17,94 @@
   </nav>
 </header>
 <main>
-  <h1>methodology</h1>
-  <p class="lede">This page is being written. Content will appear here as the laboratory develops.</p>
+  <h1>Methodology</h1>
+  <p class="lede">How the CPG Economic Laboratory calculates its results, what it assumes, and what it cannot know.</p>
+
+  <h2>Purpose and limits</h2>
+  <p>This laboratory presents simplified fiscal and economic models of Collective Prosperity Governance (CPG). Its purpose is to make the financial assumptions visible and test how public equity, investment returns, taxation and productivity improvements might interact over time.</p>
+  <p>It is an illustrative model, not a forecast, budget proposal or claim that a transition can be financed automatically. It does not establish that a public investment programme would earn the returns assumed, that governments could implement it without political interference, or that the required initial capital would be readily available.</p>
+  <p>The model is deliberately simplified. It holds several variables constant or changes them according to specified assumptions. It does not fully model inflation, economic cycles, changing interest rates, exchange rates, population growth, private-sector responses, asset-price volatility, administrative costs or the distributional effects of taxation. Nor does it model the full general-equilibrium effects of public investment.</p>
+  <p>These limitations matter. Results should be read as an examination of the arithmetic under particular assumptions, not as evidence that outcomes are guaranteed.</p>
+
+  <h2>The accounting rule that governs every module</h2>
+  <p>The central accounting principle is that an investment return is not automatically government revenue. A public investment fund can retain some of its return and reinvest it, or distribute some of it to support public expenditure. The same dollar cannot be counted both as retained fund growth and as money available to spend.</p>
+  <p>For a public equity portfolio with opening stock E, annual real return r, distribution rate d, and annual new investment i:</p>
+  <pre><code>Total investment return      R = r &times; E
+Distributed to budget        A = d &times; r &times; E
+Retained and reinvested      Q = (1 &minus; d) &times; r &times; E
+Closing equity stock         E&prime; = E + Q + annual investment</code></pre>
+  <p>Only the distributed portion A is counted as recurring income available to the government. The retained portion Q increases the fund's equity stock and is not counted again as government revenue.</p>
+  <p>Where public debt is used to finance the initial portfolio, the debt identity is simplified as:</p>
+  <pre><code>Debt at year t+1             D&prime; = (1 + &rho;) &times; D &minus; F
+Public net worth             N = E &minus; D</code></pre>
+  <p>Here &rho; is the effective real interest rate on public debt and F is the primary fiscal balance before interest. Public net worth is a deliberately narrow measure: a complete public-sector balance sheet would also include infrastructure, land, public enterprises, pension obligations and other commitments.</p>
+
+  <div class="note">
+  <strong>What v0.1 implements.</strong> The first simulator implements the asset-accumulation identities only: equity stock, total return, distributed income, retained income, subsidy comparison and debt-financed net worth. Tax revenue, public spending, productivity savings and the full primary balance are specified here and will be implemented in the Public Revenue Simulator (Phase 2).
+  </div>
+
+  <h2>Baseline assumptions</h2>
+  <p>The baseline uses real values, with inflation excluded. The following figures are modelling choices, not empirical estimates for a particular country. They can be replaced with country-specific data.</p>
+  <table>
+    <tr><th>Variable</th><th>Baseline</th><th>Unit</th><th>Status / source</th></tr>
+    <tr><td>Initial public equity</td><td>100</td><td>AUD bn</td><td>Illustrative</td></tr>
+    <tr><td>Annual public investment</td><td>10</td><td>AUD bn</td><td>Illustrative</td></tr>
+    <tr><td>Annual real return</td><td>5%</td><td>real p.a.</td><td>CPG Appendix B central case; APFC 42-year real return 6.06%</td></tr>
+    <tr><td>Distribution rate</td><td>50%</td><td>fraction of return</td><td>CPG Appendix B</td></tr>
+    <tr><td>Horizon</td><td>30</td><td>years</td><td>Illustrative</td></tr>
+    <tr><td>Debt to finance initial equity</td><td>100</td><td>AUD bn</td><td>Illustrative</td></tr>
+    <tr><td>Debt interest rate</td><td>4%</td><td>real p.a.</td><td>Illustrative</td></tr>
+    <tr><td>Long-run real GDP growth</td><td>1.5%</td><td>p.a.</td><td>CPG Appendix B; Australian 2025-26 outcome 2.3%</td></tr>
+    <tr><td>Australian labour share (2024)</td><td>47.9%</td><td>fraction of GDP</td><td>ABS / Treasury; down from 52.4% in 1980</td></tr>
+  </table>
+  <p>The Australian baseline file (<code>data/baseline-au.json</code>) records the empirical anchors used for context: net debt of 34.8% of GDP in 2025-26 (37.9% projected for 2028-29), public debt interest of 1.7% of GDP (2.1% projected), household income Gini of 0.300 and wealth Gini of 0.606. These are context, not inputs to the v0.1 simulator.</p>
+
+  <h2>Scenarios in this release</h2>
+  <p>The Public Equity Simulator ships with four presets. They are coherent rules rather than arbitrary slider positions:</p>
+  <table>
+    <tr><th>Scenario</th><th>Return</th><th>Distribution</th><th>Debt</th><th>Purpose</th></tr>
+    <tr><td>CPG baseline</td><td>5%</td><td>50%</td><td>0</td><td>Central case; partial reinvestment</td></tr>
+    <tr><td>Low return</td><td>3%</td><td>50%</td><td>0</td><td>Conservative planning case; tests fragility</td></tr>
+    <tr><td>High return</td><td>7%</td><td>50%</td><td>0</td><td>Upside case; not a planning assumption</td></tr>
+    <tr><td>Debt-financed</td><td>5%</td><td>50%</td><td>100 bn at 4%</td><td>Tests whether return exceeds financing cost</td></tr>
+  </table>
+  <p>The low-return case is particularly important. A viable CPG funding structure should not depend on unusually strong investment performance. It must remain useful under conservative return assumptions. The debt-financed case is included because borrowing to acquire public equity creates interest costs and exposes the government to changes in market conditions.</p>
+
+  <h2>What the model does not capture</h2>
+  <ul>
+    <li><strong>Economic growth effects.</strong> Public investment may increase productivity and expand the future tax base. The model holds GDP growth constant and does not include this possible benefit, nor the possibility that public investment crowds out private investment.</li>
+    <li><strong>Investment losses and volatility.</strong> The baseline assumes a constant annual return. Actual portfolios experience gains and losses, sometimes over extended periods. A fund may need to reduce distributions or suspend new investment during downturns.</li>
+    <li><strong>Financing costs.</strong> Borrowing creates interest costs and market exposure. A complete assessment must compare the risk-adjusted return on assets with the cost and risk of financing them.</li>
+    <li><strong>Administrative and operating costs.</strong> Public investment funds require professional management, independent valuation, audit, legal oversight and risk management. These costs must be deducted before distributions are calculated.</li>
+    <li><strong>Political and institutional risk.</strong> A public fund can be mismanaged, used to support politically connected businesses, directed towards uneconomic projects or pressured to make excessive withdrawals.</li>
+    <li><strong>Additionality.</strong> Public investment should create or enable activity that would not otherwise have occurred. If public capital simply replaces private capital already available, the public may assume risks without an adequate additional return.</li>
+    <li><strong>Distributional effects.</strong> Aggregate fiscal outcomes do not show who receives benefits, who bears costs, or whether ownership reduces wealth concentration.</li>
+    <li><strong>Ecological and resource constraints.</strong> A larger public asset portfolio does not automatically produce sustainable prosperity. Energy, materials, land, water and environmental limits remain relevant.</li>
+  </ul>
+
+  <h2>What would make the model fail</h2>
+  <p>The fiscal case for CPG would be weakened if several adverse conditions occurred together:</p>
+  <ul>
+    <li>Public investments consistently earned low or negative real returns.</li>
+    <li>The capital income tax base became increasingly difficult to capture.</li>
+    <li>The labour income share declined faster than the tax system could adapt.</li>
+    <li>The public fund distributed too much of its return and failed to preserve its asset base.</li>
+    <li>Governments borrowed heavily against optimistic future returns.</li>
+    <li>Investment decisions were politically captured or failed to produce additional economic value.</li>
+    <li>Productivity improvements failed to translate into genuine savings or improved public capacity.</li>
+  </ul>
+  <div class="warning">
+  <strong>These risks cannot be eliminated through accounting formulas.</strong> They require institutional safeguards, transparent reporting, independent audits, clear investment mandates, enforceable withdrawal rules and democratic accountability.
+  </div>
+  <p>The test suite includes two explicit failure cases: a low-return, debt-financed scenario that produces negative public net worth, and a single large loss year that pushes equity below a static subsidy. A simulation that cannot show failure is not a credible model.</p>
+
+  <h2>Verification and reproducibility</h2>
+  <p>All calculations run locally in the browser. There is no backend, no database, no user account and no tracking. The pure calculation module is <code>js/engine/equity.js</code>; it contains no DOM code and is imported by both the page and the test suite.</p>
+  <p>Run the tests with <code>node --test</code>. The suite verifies the accounting identity that distributed plus retained income equals total return, that a distribution rate of 1 produces flat closing equity, that a rate of 0 produces full compounding, and the two failure cases above. Results can be downloaded as CSV from the simulator page.</p>
+  <p>Source code, assumptions, scenarios and the Australian baseline are all public in the repository. Anyone can fork the site, change assumptions, add models, introduce alternative theories or challenge the calculations. See <a href="contribute.html">Contribute</a>.</p>
+
+  <h2>Version and provenance</h2>
+  <p>Version 0.1, published 26 December 2026. Companion to <em>Collective Prosperity Governance: Reimagining Wealth, Work and Society in the Age of AI and Automation</em> by Ylia Callan, especially Appendix B (Fiscal Modelling Framework and Sensitivity Analysis). Independent research project, not an official government economic model. MIT licence.</p>
 </main>
 <footer>
   <p>Open source, MIT licence, independent research project, not an official government economic model.</p>
