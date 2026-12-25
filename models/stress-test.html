@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Integrated Economic Stress Test &mdash; CPG Economic Laboratory</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<header>
+  <nav>
+    <a href="../index.html">CPG Economic Laboratory</a>
+    <a href="../methodology.html">Methodology</a>
+    <a href="../data.html">Data</a>
+    <a href="../research.html">Research</a>
+    <a href="../contribute.html">Contribute</a>
+  </nav>
+</header>
+<main>
+  <h1>06 &middot; Integrated Economic Stress Test</h1>
+  <p class="lede">Connect the five modules and test how simultaneous recession, asset crashes, high interest rates, AI investment disappointment, labour displacement and governance stress affect the overall framework.</p>
+
+  <section class="controls">
+    <label>Initial GDP index
+      <input id="initialGdp" type="number" value="100" min="1" step="1"></label>
+    <label>Real GDP growth (%)
+      <input id="realGdpGrowth" type="number" value="1.5" min="-5" max="10" step="0.1"></label>
+    <label>Years
+      <input id="years" type="number" value="30" min="1" max="100" step="1"></label>
+    <label>Shock year
+      <input id="shockYear" type="number" value="10" min="1" max="90" step="1"></label>
+    <label>Shock duration (years)
+      <input id="shockDuration" type="number" value="3" min="1" max="20" step="1"></label>
+
+    <label>Recession GDP drop (%)
+      <input id="recessionGdpDrop" type="number" value="8" min="0" max="50" step="0.5"></label>
+    <label>Post-shock growth drag (% p.a.)
+      <input id="postShockGrowthDrag" type="number" value="1" min="0" max="10" step="0.1"></label>
+    <label>Interest-rate shock (+pp)
+      <input id="interestRateShock" type="number" value="3" min="0" max="20" step="0.1"></label>
+    <label>Asset crash drop (%)
+      <input id="assetCrashDrop" type="number" value="30" min="0" max="90" step="1"></label>
+    <label>Annual return haircut (pp)
+      <input id="returnHaircut" type="number" value="2" min="0" max="20" step="0.1"></label>
+    <label>Capital-capture drop (pp)
+      <input id="capitalCaptureDrop" type="number" value="25" min="0" max="100" step="1"></label>
+    <label>Automation displacement shock (% of employment)
+      <input id="automationDisplacementShock" type="number" value="8" min="0" max="50" step="0.5"></label>
+    <label>Governance shock (+interference, pp)
+      <input id="governanceShock" type="number" value="20" min="0" max="100" step="1"></label>
+
+    <label>Initial equity (% of GDP)
+      <input id="initialEquityShare" type="number" value="10" min="0" step="1"></label>
+    <label>Annual investment (% of GDP)
+      <input id="annualInvestmentRate" type="number" value="1" min="0" step="0.1"></label>
+    <label>Annual real return (%)
+      <input id="annualReturn" type="number" value="5" min="-20" max="20" step="0.1"></label>
+    <label>Distribution rate (%)
+      <input id="distributionRate" type="number" value="50" min="0" max="100" step="1"></label>
+    <label>Public spending (% of GDP)
+      <input id="publicSpendingRate" type="number" value="25" min="0" max="100" step="1"></label>
+    <label>Initial debt (% of GDP)
+      <input id="initialDebtShare" type="number" value="35" min="0" step="1"></label>
+    <label>Base debt interest rate (%)
+      <input id="baseDebtRate" type="number" value="4" min="0" max="20" step="0.1"></label>
+  </section>
+
+  <section>
+    <button id="run">Run stress test</button>
+    <button id="presetBaseline" class="preset">Baseline (no shocks)</button>
+    <button id="presetMild" class="preset">Mild downturn</button>
+    <button id="presetSevere" class="preset">Severe recession + crash</button>
+    <button id="presetAi" class="preset">AI disappointment</button>
+    <button id="presetFiscalGov" class="preset">Fiscal + governance crisis</button>
+    <button id="presetPerfectStorm" class="preset">Perfect storm</button>
+    <button id="download">Download CSV</button>
+  </section>
+
+  <section>
+    <h2>Public net worth: baseline vs stressed ($bn)</h2>
+    <canvas id="chartNetWorth" height="120"></canvas>
+  </section>
+
+  <section>
+    <h2>Fiscal balance and debt (% of GDP)</h2>
+    <canvas id="chartFiscal" height="120"></canvas>
+    <p id="chartNote" style="font-size:0.85rem;color:#5a5a5a;"></p>
+  </section>
+
+  <section>
+    <h2>Horizon comparison</h2>
+    <table id="summary"></table>
+  </section>
+
+  <section>
+    <h2>Stress impact</h2>
+    <table id="impact"></table>
+  </section>
+
+  <p style="font-size:0.85rem;color:#5a5a5a;margin-top:2rem;">
+  Illustrative integrated model. Connects the equity, revenue, automation, distribution and governance identities in one year-by-year loop. The baseline path and the stressed path start from identical conditions; shocks begin in the selected shock year. Default initial debt of 35% of GDP reflects Australia's net-debt anchor. Excludes stochastic volatility, general-equilibrium feedbacks, inflation dynamics and behavioural responses. Not a forecast.
+  </p>
+</main>
+<script type="module">
+import { simulateStress } from '../js/engine/stress.js';
+
+const $ = (id) => document.getElementById(id);
+const ids = [
+  'initialGdp','realGdpGrowth','years','shockYear','shockDuration',
+  'recessionGdpDrop','postShockGrowthDrag','interestRateShock','assetCrashDrop',
+  'returnHaircut','capitalCaptureDrop','automationDisplacementShock','governanceShock',
+  'initialEquityShare','annualInvestmentRate','annualReturn','distributionRate',
+  'publicSpendingRate','initialDebtShare','baseDebtRate',
+];
+const els = Object.fromEntries(ids.map((id) => [id, $(id)]));
+const chartNetWorth = $('chartNetWorth');
+const chartFiscal = $('chartFiscal');
+const chartNote = $('chartNote');
+const summaryEl = $('summary');
+const impactEl = $('impact');
+
+let charts = [];
+let lastResult = null;
+
+function readParams() {
+  return {
+    initialGdp: Number(els.initialGdp.value),
+    realGdpGrowth: Number(els.realGdpGrowth.value) / 100,
+    years: Number(els.years.value),
+    shockYear: Number(els.shockYear.value),
+    shockDuration: Number(els.shockDuration.value),
+    recessionGdpDrop: Number(els.recessionGdpDrop.value) / 100,
+    postShockGrowthDrag: Number(els.postShockGrowthDrag.value) / 100,
+    interestRateShock: Number(els.interestRateShock.value) / 100,
+    assetCrashDrop: Number(els.assetCrashDrop.value) / 100,
+    returnHaircut: Number(els.returnHaircut.value) / 100,
+    capitalCaptureDrop: Number(els.capitalCaptureDrop.value) / 100,
+    automationDisplacementShock: Number(els.automationDisplacementShock.value) / 100,
+    governanceShock: Number(els.governanceShock.value) / 100,
+    initialEquityShare: Number(els.initialEquityShare.value) / 100,
+    annualInvestmentRate: Number(els.annualInvestmentRate.value) / 100,
+    annualReturn: Number(els.annualReturn.value) / 100,
+    distributionRate: Number(els.distributionRate.value) / 100,
+    publicSpendingRate: Number(els.publicSpendingRate.value) / 100,
+    initialDebtShare: Number(els.initialDebtShare.value) / 100,
+    baseDebtRate: Number(els.baseDebtRate.value) / 100,
+  };
+}
+
+function renderTables(result) {
+  const { baseline, stressed, summary } = result;
+  const bLast = baseline.at(-1);
+  const sLast = stressed.at(-1);
+  const pct = (v) => (v * 100).toFixed(2);
+  const bn = (v) => `$${v.toFixed(1)}bn`;
+  summaryEl.innerHTML = `
+    <tr><th>Metric (year ${sLast.year})</th><th>Baseline</th><th>Stressed</th><th>Difference</th></tr>
+    <tr><td>GDP index</td><td>${bLast.gdp.toFixed(1)}</td><td>${sLast.gdp.toFixed(1)}</td><td>${pct(summary.gdpLossPct)}%</td></tr>
+    <tr><td>Public equity</td><td>${bn(summary.baselineFinalEquity)}</td><td>${bn(summary.stressedFinalEquity)}</td><td>${bn(summary.equityGap)}</td></tr>
+    <tr><td>Public debt</td><td>${bn(summary.baselineFinalDebt)}</td><td>${bn(summary.stressedFinalDebt)}</td><td>${bn(summary.debtGap)}</td></tr>
+    <tr><td><strong>Public net worth</strong></td><td><strong>${bn(summary.baselineFinalNetWorth)}</strong></td><td><strong>${bn(summary.stressedFinalNetWorth)}</strong></td><td><strong>${bn(summary.netWorthGap)}</strong></td></tr>
+    <tr><td>Primary balance</td><td>${pct(summary.baselineFinalPrimaryShare)}% GDP</td><td>${pct(summary.stressedFinalPrimaryShare)}% GDP</td><td>${pct(summary.stressedFinalPrimaryShare - summary.baselineFinalPrimaryShare)}pp</td></tr>
+    <tr><td>Employment loss</td><td>${pct(summary.baselinePeakEmploymentLoss)}%</td><td>${pct(summary.peakEmploymentLoss)}%</td><td>+${pct(summary.peakEmploymentLoss - summary.baselinePeakEmploymentLoss)}pp</td></tr>
+    <tr><td>Peak income Gini</td><td>${bLast.incomeGini.toFixed(4)}</td><td>${summary.peakIncomeGini.toFixed(4)}</td><td>&mdash;</td></tr>
+  `;
+
+  impactEl.innerHTML = `
+    <tr><th>Stress channel</th><th>Value</th></tr>
+    <tr><td>Shock year GDP drop</td><td>${(els.recessionGdpDrop.value)}%</td></tr>
+    <tr><td>Shock year asset crash loss</td><td>${bn(summary.shockYearCrashLoss)} (from ${bn(summary.shockYearOpeningEquity)} opening equity)</td></tr>
+    <tr><td>Shock year net worth drop vs baseline</td><td>${bn(summary.shockYearNetWorthDrop)}</td></tr>
+    <tr><td>Peak employment loss (stressed)</td><td>${pct(summary.peakEmploymentLoss)}%</td></tr>
+    <tr><td>Peak debt / GDP (stressed)</td><td>${pct(summary.peakDebtRatio)}%</td></tr>
+    <tr><td>Final GDP loss vs baseline</td><td>${pct(summary.gdpLossPct)}%</td></tr>
+  `;
+}
+
+function drawCharts(result) {
+  if (typeof Chart === 'undefined') {
+    chartNote.textContent = 'Chart.js unavailable (CDN blocked or offline). Tables are still calculated locally.';
+    return;
+  }
+  chartNote.textContent = '';
+  charts.forEach((c) => c.destroy());
+  charts = [];
+
+  const { baseline, stressed } = result;
+  const labels = baseline.map((x) => x.year);
+  const bNet = baseline.map((x) => +x.netWorth.toFixed(2));
+  const sNet = stressed.map((x) => +x.netWorth.toFixed(2));
+  const bPb = baseline.map((x) => +(x.primaryBalanceShare * 100).toFixed(2));
+  const sPb = stressed.map((x) => +(x.primaryBalanceShare * 100).toFixed(2));
+  const bDebt = baseline.map((x) => +(x.debt / x.gdp * 100).toFixed(2));
+  const sDebt = stressed.map((x) => +(x.debt / x.gdp * 100).toFixed(2));
+
+  charts.push(new Chart(chartNetWorth, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Net worth — baseline ($bn)', data: bNet, borderColor: '#2e7d32', tension: 0.1 },
+        { label: 'Net worth — stressed ($bn)', data: sNet, borderColor: '#b23c2a', tension: 0.1 },
+        { label: 'Equity — baseline ($bn)', data: baseline.map((x) => +x.closingEquity.toFixed(2)), borderColor: '#2e7d32', borderDash: [5, 5], tension: 0.1 },
+        { label: 'Equity — stressed ($bn)', data: stressed.map((x) => +x.closingEquity.toFixed(2)), borderColor: '#b23c2a', borderDash: [5, 5], tension: 0.1 },
+      ],
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: 'bottom' } },
+      scales: { y: { title: { display: true, text: '$bn' } } },
+    },
+  }));
+
+  charts.push(new Chart(chartFiscal, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Primary balance — baseline (% GDP)', data: bPb, borderColor: '#2e7d32', tension: 0.1, yAxisID: 'y' },
+        { label: 'Primary balance — stressed (% GDP)', data: sPb, borderColor: '#b23c2a', tension: 0.1, yAxisID: 'y' },
+        { label: 'Debt / GDP — baseline (%)', data: bDebt, borderColor: '#1565c0', borderDash: [4, 4], tension: 0.1, yAxisID: 'y1' },
+        { label: 'Debt / GDP — stressed (%)', data: sDebt, borderColor: '#e65100', borderDash: [4, 4], tension: 0.1, yAxisID: 'y1' },
+      ],
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: 'bottom' } },
+      scales: {
+        y: { position: 'left', title: { display: true, text: '% of GDP' } },
+        y1: { position: 'right', title: { display: true, text: 'Debt % of GDP' }, grid: { drawOnChartArea: false } },
+      },
+    },
+  }));
+}
+
+function run() {
+  lastResult = simulateStress(readParams());
+  renderTables(lastResult);
+  if (typeof Chart === 'undefined') {
+    chartNote.textContent = 'Loading Chart.js...';
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js';
+    script.onload = () => drawCharts(lastResult);
+    script.onerror = () => drawCharts(lastResult);
+    document.head.appendChild(script);
+    setTimeout(() => { if (typeof Chart === 'undefined') drawCharts(lastResult); }, 4000);
+  } else {
+    drawCharts(lastResult);
+  }
+}
+
+const presets = {
+  presetBaseline: {
+    recessionGdpDrop: 0, postShockGrowthDrag: 0, interestRateShock: 0,
+    assetCrashDrop: 0, returnHaircut: 0, capitalCaptureDrop: 0,
+    automationDisplacementShock: 0, governanceShock: 0,
+  },
+  presetMild: {
+    recessionGdpDrop: 4, postShockGrowthDrag: 0.5, interestRateShock: 1,
+    assetCrashDrop: 15, returnHaircut: 1, capitalCaptureDrop: 10,
+    automationDisplacementShock: 3, governanceShock: 10,
+  },
+  presetSevere: {
+    recessionGdpDrop: 12, postShockGrowthDrag: 1.5, interestRateShock: 4,
+    assetCrashDrop: 40, returnHaircut: 2.5, capitalCaptureDrop: 20,
+    automationDisplacementShock: 10, governanceShock: 15,
+  },
+  presetAi: {
+    recessionGdpDrop: 3, postShockGrowthDrag: 0.5, interestRateShock: 2,
+    assetCrashDrop: 20, returnHaircut: 3.5, capitalCaptureDrop: 25,
+    automationDisplacementShock: 15, governanceShock: 10,
+  },
+  presetFiscalGov: {
+    recessionGdpDrop: 6, postShockGrowthDrag: 1, interestRateShock: 5,
+    assetCrashDrop: 20, returnHaircut: 2, capitalCaptureDrop: 40,
+    automationDisplacementShock: 5, governanceShock: 45,
+  },
+  presetPerfectStorm: {
+    recessionGdpDrop: 10, postShockGrowthDrag: 1.5, interestRateShock: 4,
+    assetCrashDrop: 30, returnHaircut: 3, capitalCaptureDrop: 30,
+    automationDisplacementShock: 12, governanceShock: 25,
+  },
+};
+
+function applyPreset(overrides) {
+  const base = {
+    initialGdp: 100, realGdpGrowth: 1.5, years: 30, shockYear: 10, shockDuration: 3,
+    recessionGdpDrop: 8, postShockGrowthDrag: 1, interestRateShock: 3,
+    assetCrashDrop: 30, returnHaircut: 2, capitalCaptureDrop: 25,
+    automationDisplacementShock: 8, governanceShock: 20,
+    initialEquityShare: 10, annualInvestmentRate: 1, annualReturn: 5,
+    distributionRate: 50, publicSpendingRate: 25, initialDebtShare: 35, baseDebtRate: 4,
+  };
+  const merged = { ...base, ...overrides };
+  for (const [k, v] of Object.entries(merged)) {
+    if (els[k]) els[k].value = v;
+  }
+  run();
+}
+
+$('run').addEventListener('click', run);
+for (const [id, overrides] of Object.entries(presets)) {
+  $(id).addEventListener('click', () => applyPreset(overrides));
+}
+
+$('download').addEventListener('click', () => {
+  if (!lastResult) return;
+  const { baseline, stressed } = lastResult;
+  const rows = stressed.map((s, i) => ({
+    year: s.year,
+    gdp_baseline: baseline[i].gdp.toFixed(2),
+    gdp_stressed: s.gdp.toFixed(2),
+    equity_baseline: baseline[i].closingEquity.toFixed(2),
+    equity_stressed: s.closingEquity.toFixed(2),
+    debt_baseline: baseline[i].debt.toFixed(2),
+    debt_stressed: s.debt.toFixed(2),
+    net_worth_baseline: baseline[i].netWorth.toFixed(2),
+    net_worth_stressed: s.netWorth.toFixed(2),
+    primary_balance_stressed_pct_gdp: (s.primaryBalanceShare * 100).toFixed(3),
+    employment_loss_stressed_pct: (s.employmentLossShare * 100).toFixed(3),
+    income_gini_stressed: s.incomeGini.toFixed(4),
+    crash_loss: s.crashLoss.toFixed(2),
+  }));
+  const header = Object.keys(rows[0]).join(',');
+  const body = rows.map((r) => Object.values(r).join(',')).join('\n');
+  const blob = new Blob([header + '\n' + body], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'cpg-integrated-stress-test.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+run();
+</script>
+</body>
+</html>
