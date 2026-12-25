@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Governance &amp; Institutional Risk Simulator &mdash; CPG Economic Laboratory</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<header>
+  <nav>
+    <a href="../index.html">CPG Economic Laboratory</a>
+    <a href="../methodology.html">Methodology</a>
+    <a href="../data.html">Data</a>
+    <a href="../research.html">Research</a>
+    <a href="../contribute.html">Contribute</a>
+  </nav>
+</header>
+<main>
+  <h1>05 &middot; Governance &amp; Institutional Risk Simulator</h1>
+  <p class="lede">Examine how political interference, corruption exposure, investment misallocation, transparency, independent oversight and accountability affect public assets.</p>
+
+  <section class="controls">
+    <label>Initial public equity ($bn)
+      <input id="initialEquity" type="number" value="100" min="0" step="1"></label>
+    <label>Annual investment ($bn)
+      <input id="annualInvestment" type="number" value="10" min="0" step="1"></label>
+    <label>Annual real return (%)
+      <input id="annualReturn" type="number" value="5" min="-20" max="20" step="0.1"></label>
+    <label>Distribution rate (%)
+      <input id="distributionRate" type="number" value="50" min="0" max="100" step="1"></label>
+    <label>Years
+      <input id="years" type="number" value="30" min="1" max="100" step="1"></label>
+    <label>Initial debt ($bn)
+      <input id="initialDebt" type="number" value="0" min="0" step="1"></label>
+    <label>Debt interest rate (%)
+      <input id="debtRate" type="number" value="4" min="0" max="20" step="0.1"></label>
+
+    <label>Transparency (%)
+      <input id="transparency" type="number" value="70" min="0" max="100" step="1"></label>
+    <label>Independent oversight (%)
+      <input id="independentOversight" type="number" value="70" min="0" max="100" step="1"></label>
+    <label>Accountability / rule enforcement (%)
+      <input id="accountability" type="number" value="70" min="0" max="100" step="1"></label>
+    <label>Political interference (%)
+      <input id="politicalInterference" type="number" value="20" min="0" max="100" step="1"></label>
+    <label>Corruption exposure (%)
+      <input id="corruptionExposure" type="number" value="20" min="0" max="100" step="1"></label>
+    <label>Investment misallocation (%)
+      <input id="investmentMisallocation" type="number" value="20" min="0" max="100" step="1"></label>
+    <label>Scandal shock year (0 = none)
+      <input id="shockYear" type="number" value="0" min="0" max="100" step="1"></label>
+    <label>Scandal loss (% of equity)
+      <input id="shockLossRate" type="number" value="30" min="0" max="100" step="1"></label>
+  </section>
+
+  <section>
+    <button id="run">Run simulation</button>
+    <button id="presetModerate" class="preset">Moderate baseline</button>
+    <button id="presetStrong" class="preset">Strong safeguards</button>
+    <button id="presetWeak" class="preset">Weak institutions</button>
+    <button id="presetCaptured" class="preset">Captured fund</button>
+    <button id="presetScandal" class="preset">Scandal shock (yr 10, &minus;30%)</button>
+    <button id="presetRaid" class="preset">Policy raid</button>
+    <button id="download">Download CSV</button>
+  </section>
+
+  <section>
+    <h2>Public equity and net worth ($bn)</h2>
+    <canvas id="chart" height="130"></canvas>
+    <p id="chartNote" style="font-size:0.85rem;color:#5a5a5a;"></p>
+  </section>
+
+  <section>
+    <h2>Summary at horizon</h2>
+    <table id="summary"></table>
+  </section>
+
+  <p style="font-size:0.85rem;color:#5a5a5a;margin-top:2rem;">
+  Illustrative model. Governance parameters are explicitly labelled illustrative risk inputs, not predictions of corruption or capture. They translate into return drags, misallocation, forced withdrawals and one-off shock losses through the formulas documented in the engine. Equity is floored at zero; debt compounds independently. Excludes general-equilibrium effects, legal costs of recovery and behavioural responses. Not a forecast.
+  </p>
+</main>
+<script type="module">
+import { simulateGovernance } from '../js/engine/governance.js';
+
+const $ = (id) => document.getElementById(id);
+const ids = [
+  'initialEquity','annualInvestment','annualReturn','distributionRate','years',
+  'initialDebt','debtRate','transparency','independentOversight','accountability',
+  'politicalInterference','corruptionExposure','investmentMisallocation',
+  'shockYear','shockLossRate',
+];
+const els = Object.fromEntries(ids.map((id) => [id, $(id)]));
+const chartEl = $('chart');
+const chartNote = $('chartNote');
+const summaryEl = $('summary');
+
+let chart;
+let lastStates = null;
+
+function readParams() {
+  return {
+    initialEquity: Number(els.initialEquity.value),
+    annualInvestment: Number(els.annualInvestment.value),
+    annualReturn: Number(els.annualReturn.value) / 100,
+    distributionRate: Number(els.distributionRate.value) / 100,
+    years: Number(els.years.value),
+    initialDebt: Number(els.initialDebt.value),
+    debtRate: Number(els.debtRate.value) / 100,
+    transparency: Number(els.transparency.value) / 100,
+    independentOversight: Number(els.independentOversight.value) / 100,
+    accountability: Number(els.accountability.value) / 100,
+    politicalInterference: Number(els.politicalInterference.value) / 100,
+    corruptionExposure: Number(els.corruptionExposure.value) / 100,
+    investmentMisallocation: Number(els.investmentMisallocation.value) / 100,
+    shockYear: Number(els.shockYear.value),
+    shockLossRate: Number(els.shockLossRate.value) / 100,
+  };
+}
+
+function renderSummary(s) {
+  const last = s.at(-1);
+  const first = s[0];
+  const pct = (v) => (v * 100).toFixed(2);
+  const pp = (v) => (v * 100).toFixed(2);
+  summaryEl.innerHTML = `
+    <tr><th>Metric (year ${last.year})</th><th>Value</th></tr>
+    <tr><td>Governance score</td><td>${last.governanceScore.toFixed(1)} / 100</td></tr>
+    <tr><td>Effective return rate</td><td>${pct(last.effectiveReturnRate)}%</td></tr>
+    <tr><td>Capture drag</td><td>${pp(last.captureDrag)} pp</td></tr>
+    <tr><td>Leakage drag</td><td>${pp(last.leakageDrag)} pp</td></tr>
+    <tr><td>Effective misallocation</td><td>${pct(last.effectiveMisallocation)}%</td></tr>
+    <tr><td>Effective distribution rate</td><td>${pct(last.effectiveDistributionRate)}%</td></tr>
+    <tr><td>Cumulative principal raided</td><td>$${last.cumulativeRaids.toFixed(1)}bn</td></tr>
+    <tr><td>Cumulative misallocation loss</td><td>$${last.cumulativeMisallocationLoss.toFixed(1)}bn</td></tr>
+    <tr><td>Cumulative distributed</td><td>$${last.cumulativeDistributed.toFixed(1)}bn</td></tr>
+    <tr><td>Closing public equity</td><td>$${last.closingEquity.toFixed(1)}bn</td></tr>
+    <tr><td>Compounded debt</td><td>$${last.debt.toFixed(1)}bn</td></tr>
+    <tr><td><strong>Public net worth (equity &minus; debt)</strong></td><td><strong>$${last.netWorth.toFixed(1)}bn</strong></td></tr>
+    <tr><td>Static subsidy comparison</td><td>$${Number(els.initialEquity.value).toFixed(1)}bn</td></tr>
+  `;
+}
+
+function drawChart(s) {
+  if (typeof Chart === 'undefined') {
+    chartNote.textContent = 'Chart.js unavailable (CDN blocked or offline). The table above is still calculated locally.';
+    return;
+  }
+  chartNote.textContent = '';
+  const labels = s.map((x) => x.year);
+  const subsidy = s.map(() => Number(els.initialEquity.value));
+  if (chart) chart.destroy();
+  chart = new Chart(chartEl, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Closing public equity', data: s.map((x) => +x.closingEquity.toFixed(2)), borderColor: '#2e7d32', tension: 0.1 },
+        { label: 'Public net worth', data: s.map((x) => +x.netWorth.toFixed(2)), borderColor: '#1565c0', tension: 0.1 },
+        { label: 'Static subsidy', data: subsidy, borderColor: '#8d6e63', borderDash: [5, 5], tension: 0.1 },
+      ],
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: 'bottom' } },
+      scales: { y: { title: { display: true, text: '$bn' } } },
+    },
+  });
+}
+
+function run() {
+  lastStates = simulateGovernance(readParams());
+  renderSummary(lastStates);
+  if (typeof Chart === 'undefined') {
+    chartNote.textContent = 'Loading Chart.js...';
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js';
+    script.onload = () => drawChart(lastStates);
+    script.onerror = () => drawChart(lastStates);
+    document.head.appendChild(script);
+    setTimeout(() => { if (typeof Chart === 'undefined') drawChart(lastStates); }, 4000);
+  } else {
+    drawChart(lastStates);
+  }
+}
+
+const presets = {
+  presetModerate: {
+    transparency: 70, independentOversight: 70, accountability: 70,
+    politicalInterference: 20, corruptionExposure: 20, investmentMisallocation: 20,
+    shockYear: 0, shockLossRate: 30,
+  },
+  presetStrong: {
+    transparency: 95, independentOversight: 95, accountability: 95,
+    politicalInterference: 5, corruptionExposure: 5, investmentMisallocation: 5,
+    shockYear: 0, shockLossRate: 30,
+  },
+  presetWeak: {
+    transparency: 25, independentOversight: 25, accountability: 25,
+    politicalInterference: 70, corruptionExposure: 70, investmentMisallocation: 60,
+    shockYear: 0, shockLossRate: 30,
+  },
+  presetCaptured: {
+    transparency: 10, independentOversight: 10, accountability: 10,
+    politicalInterference: 90, corruptionExposure: 80, investmentMisallocation: 80,
+    shockYear: 0, shockLossRate: 30,
+  },
+  presetScandal: {
+    transparency: 95, independentOversight: 95, accountability: 95,
+    politicalInterference: 5, corruptionExposure: 5, investmentMisallocation: 5,
+    shockYear: 10, shockLossRate: 30,
+  },
+  presetRaid: {
+    transparency: 50, independentOversight: 50, accountability: 10,
+    politicalInterference: 85, corruptionExposure: 30, investmentMisallocation: 30,
+    shockYear: 0, shockLossRate: 30,
+  },
+};
+
+function applyPreset(overrides) {
+  const base = {
+    initialEquity: 100, annualInvestment: 10, annualReturn: 5, distributionRate: 50,
+    years: 30, initialDebt: 0, debtRate: 4,
+    transparency: 70, independentOversight: 70, accountability: 70,
+    politicalInterference: 20, corruptionExposure: 20, investmentMisallocation: 20,
+    shockYear: 0, shockLossRate: 30,
+  };
+  const merged = { ...base, ...overrides };
+  for (const [k, v] of Object.entries(merged)) {
+    if (els[k]) els[k].value = v;
+  }
+  run();
+}
+
+$('run').addEventListener('click', run);
+for (const [id, overrides] of Object.entries(presets)) {
+  $(id).addEventListener('click', () => applyPreset(overrides));
+}
+
+$('download').addEventListener('click', () => {
+  if (!lastStates) return;
+  const rows = lastStates.map((s) => ({
+    year: s.year,
+    opening_equity: s.openingEquity.toFixed(2),
+    effective_return_pct: (s.effectiveReturnRate * 100).toFixed(3),
+    distributed_income: s.distributedIncome.toFixed(2),
+    retained_from_return: s.retainedFromReturn.toFixed(2),
+    principal_raid: s.principalRaid.toFixed(2),
+    productive_investment: s.productiveInvestment.toFixed(2),
+    misallocation_loss: s.misallocationLoss.toFixed(2),
+    shock_loss: s.shockLoss.toFixed(2),
+    closing_equity: s.closingEquity.toFixed(2),
+    debt: s.debt.toFixed(2),
+    net_worth: s.netWorth.toFixed(2),
+    governance_score: s.governanceScore.toFixed(1),
+  }));
+  const header = Object.keys(rows[0]).join(',');
+  const body = rows.map((r) => Object.values(r).join(',')).join('\n');
+  const blob = new Blob([header + '\n' + body], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'cpg-governance-simulation.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+run();
+</script>
+</body>
+</html>
