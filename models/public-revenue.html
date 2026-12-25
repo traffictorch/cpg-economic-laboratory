@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Public Revenue Simulator &mdash; CPG Economic Laboratory</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<header>
+  <nav>
+    <a href="../index.html">CPG Economic Laboratory</a>
+    <a href="../methodology.html">Methodology</a>
+    <a href="../data.html">Data</a>
+    <a href="../research.html">Research</a>
+    <a href="../contribute.html">Contribute</a>
+  </nav>
+</header>
+<main>
+  <h1>02 &middot; Public Revenue Simulator</h1>
+  <p class="lede">Examine how investment returns, capital taxation, labour-share decline and productivity savings interact in the public fiscal balance.</p>
+
+  <section class="controls">
+    <label>Initial GDP index
+      <input id="initialGdp" type="number" value="100" min="1" step="1"></label>
+    <label>Real GDP growth (%)
+      <input id="realGdpGrowth" type="number" value="1.5" min="-5" max="10" step="0.1"></label>
+    <label>Initial labour share (%)
+      <input id="initialLabourShare" type="number" value="55" min="0" max="100" step="1"></label>
+    <label>Final labour share (%)
+      <input id="finalLabourShare" type="number" value="52" min="0" max="100" step="1"></label>
+    <label>Effective labour tax (%)
+      <input id="labourTaxRate" type="number" value="30" min="0" max="100" step="1"></label>
+    <label>Effective capital tax (%)
+      <input id="capitalTaxRate" type="number" value="20" min="0" max="100" step="1"></label>
+    <label>Capital-tax capture &theta; (%)
+      <input id="capitalCapture" type="number" value="100" min="0" max="100" step="1"></label>
+    <label>Initial equity (% of GDP)
+      <input id="initialEquity" type="number" value="10" min="0" step="1"></label>
+    <label>Annual investment (% of GDP)
+      <input id="annualInvestmentRate" type="number" value="1" min="0" step="0.1"></label>
+    <label>Annual real return (%)
+      <input id="annualReturn" type="number" value="5" min="-20" max="20" step="0.1"></label>
+    <label>Distribution rate (%)
+      <input id="distributionRate" type="number" value="50" min="0" max="100" step="1"></label>
+    <label>Public spending (% of GDP)
+      <input id="publicSpendingRate" type="number" value="25" min="0" max="100" step="1"></label>
+    <label>Productivity saving (% of spending)
+      <input id="productivitySavingRate" type="number" value="0" min="0" max="20" step="0.1"></label>
+    <label>Years
+      <input id="years" type="number" value="30" min="1" max="100" step="1"></label>
+  </section>
+
+  <section>
+    <button id="run">Run simulation</button>
+    <button id="presetBaseline" class="preset">Baseline</button>
+    <button id="presetLowCapture" class="preset">Low capture (50%)</button>
+    <button id="presetFastAI" class="preset">Fast AI (45% share)</button>
+    <button id="presetLowReturn" class="preset">Low return (3%)</button>
+    <button id="presetProd" class="preset">Prod. saving (1%)</button>
+    <button id="presetLowInv" class="preset">Investment 0.5%</button>
+    <button id="download">Download CSV</button>
+  </section>
+
+  <section>
+    <h2>Primary balance and revenue (% of GDP)</h2>
+    <canvas id="chart" height="130"></canvas>
+    <p id="chartNote" style="font-size:0.85rem;color:#5a5a5a;"></p>
+  </section>
+
+  <section>
+    <h2>Summary at horizon</h2>
+    <table id="summary"></table>
+  </section>
+
+  <p style="font-size:0.85rem;color:#5a5a5a;margin-top:2rem;">
+  Illustrative model based on CPG Appendix B. Excludes inflation, asset-price
+  volatility, financing costs, administrative costs, general-equilibrium effects
+  and political risk. Retained equity returns are not counted as recurring
+  revenue; only distributed returns enter the primary balance. Not a forecast.
+  </p>
+</main>
+<script type="module">
+import { simulateRevenue } from '../js/engine/revenue.js';
+
+const $ = (id) => document.getElementById(id);
+const ids = [
+  'initialGdp','realGdpGrowth','initialLabourShare','finalLabourShare',
+  'labourTaxRate','capitalTaxRate','capitalCapture','initialEquity',
+  'annualInvestmentRate','annualReturn','distributionRate',
+  'publicSpendingRate','productivitySavingRate','years',
+];
+const els = Object.fromEntries(ids.map((id) => [id, $(id)]));
+const chartEl = $('chart');
+const chartNote = $('chartNote');
+const summaryEl = $('summary');
+
+let chart;
+let lastStates = null;
+
+function readParams() {
+  const initialGdp = Number(els.initialGdp.value);
+  return {
+    initialGdp,
+    realGdpGrowth: Number(els.realGdpGrowth.value) / 100,
+    initialLabourShare: Number(els.initialLabourShare.value) / 100,
+    finalLabourShare: Number(els.finalLabourShare.value) / 100,
+    labourTaxRate: Number(els.labourTaxRate.value) / 100,
+    capitalTaxRate: Number(els.capitalTaxRate.value) / 100,
+    capitalCapture: Number(els.capitalCapture.value) / 100,
+    initialEquity: initialGdp * Number(els.initialEquity.value) / 100,
+    annualInvestmentRate: Number(els.annualInvestmentRate.value) / 100,
+    annualReturn: Number(els.annualReturn.value) / 100,
+    distributionRate: Number(els.distributionRate.value) / 100,
+    publicSpendingRate: Number(els.publicSpendingRate.value) / 100,
+    productivitySavingRate: Number(els.productivitySavingRate.value) / 100,
+    years: Number(els.years.value),
+  };
+}
+
+function renderSummary(s) {
+  const last = s.at(-1);
+  const pct = (v) => (v * 100).toFixed(2);
+  summaryEl.innerHTML = `
+    <tr><th>Metric (year ${last.year})</th><th>Value</th></tr>
+    <tr><td>GDP index</td><td>${last.gdp.toFixed(2)}</td></tr>
+    <tr><td>Labour share / capital share</td><td>${pct(last.labourShare)}% / ${pct(last.capitalShare)}%</td></tr>
+    <tr><td>Tax revenue</td><td>${pct(last.taxShare)}% of GDP</td></tr>
+    <tr><td>Distributed equity income</td><td>${pct(last.distributedShare)}% of GDP</td></tr>
+    <tr><td>Productivity saving</td><td>${pct(last.productivitySaving / last.gdp)}% of GDP</td></tr>
+    <tr><td>Public spending</td><td>${pct(last.publicSpending / last.gdp)}% of GDP</td></tr>
+    <tr><td>New public investment</td><td>${pct(last.newInvestment / last.gdp)}% of GDP</td></tr>
+    <tr><td><strong>Primary fiscal balance</strong></td><td><strong>${pct(last.primaryBalanceShare)}% of GDP</strong></td></tr>
+    <tr><td>Closing equity stock</td><td>${pct(last.closingEquityShare)}% of GDP</td></tr>
+  `;
+}
+
+function drawChart(s) {
+  if (typeof Chart === 'undefined') {
+    chartNote.textContent = 'Chart.js unavailable (CDN blocked or offline). The table above is still calculated locally.';
+    return;
+  }
+  chartNote.textContent = '';
+  const labels = s.map((x) => x.year);
+  const pct = (v) => +(v * 100).toFixed(2);
+  if (chart) chart.destroy();
+  chart = new Chart(chartEl, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Primary balance (% GDP)', data: s.map((x) => pct(x.primaryBalanceShare)), borderColor: '#2e7d32', tension: 0.1 },
+        { label: 'Tax revenue (% GDP)', data: s.map((x) => pct(x.taxShare)), borderColor: '#1565c0', tension: 0.1 },
+        { label: 'Distributed equity income (% GDP)', data: s.map((x) => pct(x.distributedShare)), borderColor: '#8d6e63', tension: 0.1 },
+      ],
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: 'bottom' } },
+      scales: { y: { title: { display: true, text: '% of GDP' } } },
+    },
+  });
+}
+
+function run() {
+  lastStates = simulateRevenue(readParams());
+  renderSummary(lastStates);
+  if (typeof Chart === 'undefined') {
+    chartNote.textContent = 'Loading Chart.js...';
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js';
+    script.onload = () => drawChart(lastStates);
+    script.onerror = () => drawChart(lastStates);
+    document.head.appendChild(script);
+    setTimeout(() => { if (typeof Chart === 'undefined') drawChart(lastStates); }, 4000);
+  } else {
+    drawChart(lastStates);
+  }
+}
+
+const presets = {
+  presetBaseline: {},
+  presetLowCapture: { capitalCapture: 50 },
+  presetFastAI: { finalLabourShare: 45 },
+  presetLowReturn: { annualReturn: 3 },
+  presetProd: { productivitySavingRate: 1 },
+  presetLowInv: { annualInvestmentRate: 0.5 },
+};
+
+function applyPreset(overrides) {
+  const base = {
+    initialGdp: 100, realGdpGrowth: 1.5, initialLabourShare: 55, finalLabourShare: 52,
+    labourTaxRate: 30, capitalTaxRate: 20, capitalCapture: 100, initialEquity: 10,
+    annualInvestmentRate: 1, annualReturn: 5, distributionRate: 50,
+    publicSpendingRate: 25, productivitySavingRate: 0, years: 30,
+  };
+  const merged = { ...base, ...overrides };
+  for (const [k, v] of Object.entries(merged)) els[k].value = v;
+  run();
+}
+
+$('run').addEventListener('click', run);
+for (const [id, overrides] of Object.entries(presets)) {
+  $(id).addEventListener('click', () => applyPreset(overrides));
+}
+
+$('download').addEventListener('click', () => {
+  if (!lastStates) return;
+  const rows = lastStates.map((s) => ({
+    year: s.year,
+    gdp_index: s.gdp.toFixed(2),
+    labour_share: s.labourShare.toFixed(4),
+    tax_pct_gdp: (s.taxShare * 100).toFixed(3),
+    distributed_pct_gdp: (s.distributedShare * 100).toFixed(3),
+    primary_balance_pct_gdp: (s.primaryBalanceShare * 100).toFixed(3),
+    closing_equity_pct_gdp: (s.closingEquityShare * 100).toFixed(2),
+  }));
+  const header = Object.keys(rows[0]).join(',');
+  const body = rows.map((r) => Object.values(r).join(',')).join('\n');
+  const blob = new Blob([header + '\n' + body], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'cpg-public-revenue-simulation.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+run();
+</script>
+</body>
+</html>
