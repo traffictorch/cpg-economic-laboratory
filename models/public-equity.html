@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Public Equity Simulator, CPG Economic Laboratory</title>
 <link rel="stylesheet" href="../css/style.css">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
 </head>
 <body>
 <header>
@@ -163,7 +163,16 @@ els.download.addEventListener('click', () => {
   URL.revokeObjectURL(url);
 });
 
-run();
+
+function loadChartThenRun() {
+  if (typeof Chart !== 'undefined') return run();
+  const s = document.createElement('script');
+  s.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js';
+  s.onload = run;
+  s.onerror = () => { document.getElementById('summary').insertAdjacentHTML('beforeend', '<tr><td colspan=2>Chart unavailable offline; table still calculated.</td></tr>'); };
+  document.head.appendChild(s);
+}
+loadChartThenRun();
 </script>
 </body>
 </html>

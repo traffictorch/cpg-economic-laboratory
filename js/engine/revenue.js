@@ -19,6 +19,7 @@ export function simulateRevenue({
   let equity = initialEquity;
 
   for (let year = 1; year <= years; year++) {
+    gdp = gdp * (1 + realGdpGrowth);
     const tPrev = year - 1;
     const sL = years > 0
       ? initialLabourShare + (finalLabourShare - initialLabourShare) * (tPrev / years)
@@ -39,7 +40,6 @@ export function simulateRevenue({
 
     // Next year's equity stock and GDP
     const nextEquity = equity + retainedIncome + newInvestment;
-    const nextGdp = gdp * (1 + realGdpGrowth);
 
     states.push({
       year,
@@ -62,7 +62,6 @@ export function simulateRevenue({
     });
 
     equity = nextEquity;
-    gdp = nextGdp;
   }
 
   return states;
