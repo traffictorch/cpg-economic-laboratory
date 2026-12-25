@@ -1,0 +1,32 @@
+{
+  "meta": {
+    "description": "Australian baseline for the CPG Economic Laboratory",
+    "currency": "AUD",
+    "updated": "2026-12-26",
+    "sources": [
+      "ABS National Accounts",
+      "Australian Treasury Budget 2025-26",
+      "Parliamentary Budget Office",
+      "Reserve Bank of Australia"
+    ]
+  },
+  "macro": {
+    "realGdpGrowth2025_26": { "value": 0.023, "source": "Treasury Budget 2025-26", "note": "outcome, not forecast" },
+    "longRunRealGdpGrowth": { "value": 0.015, "source": "assumption", "note": "CPG Appendix B central case" }
+  },
+  "fiscal": {
+    "netDebt2025_26": { "value": 0.348, "unit": "fraction of GDP", "source": "Treasury Budget 2025-26" },
+    "netDebt2028_29": { "value": 0.379, "unit": "fraction of GDP", "source": "Treasury Budget 2025-26" },
+    "publicDebtInterest2025_26": { "value": 0.017, "unit": "fraction of GDP", "source": "Treasury Budget 2025-26" },
+    "publicDebtInterest2028_29": { "value": 0.021, "unit": "fraction of GDP", "source": "Treasury Budget 2025-26" }
+  },
+  "distribution": {
+    "labourShare2024": { "value": 0.479, "source": "ABS / Treasury analysis", "note": "down from 0.524 in 1980" },
+    "householdIncomeGini": { "value": 0.300, "source": "ABS Household Income and Wealth" },
+    "wealthGini": { "value": 0.606, "source": "ABS Household Income and Wealth" }
+  },
+  "benchmarks": {
+    "gpfg2024Return": { "value": 0.131, "source": "NBIM annual report 2024", "note": "exceptional equity year; not a planning assumption" },
+    "apfc42yrRealReturn": { "value": 0.0606, "source": "Alaska Permanent Fund Corporation" }
+  }
+}

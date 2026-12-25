@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Public Equity Simulator, CPG Economic Laboratory</title>
+<link rel="stylesheet" href="../css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<header>
+  <nav>
+    <a href="../index.html">CPG Economic Laboratory</a>
+    <a href="../methodology.html">Methodology</a>
+    <a href="../data.html">Data</a>
+    <a href="../research.html">Research</a>
+    <a href="../contribute.html">Contribute</a>
+  </nav>
+</header>
+<main>
+  <h1>01, Public Equity Simulator</h1>
+  <p class="lede">Compare public ownership, conventional subsidies and reinvestment.
+  Every assumption is visible and editable. The model can show failure.</p>
+
+  <section class="controls">
+    <label>Initial public equity ($bn)
+      <input id="initialEquity" type="number" value="100" min="0" step="1"></label>
+    <label>Annual investment ($bn)
+      <input id="annualInvestment" type="number" value="10" min="0" step="1"></label>
+    <label>Annual real return (%)
+      <input id="annualReturn" type="number" value="5" min="-20" max="20" step="0.1"></label>
+    <label>Distribution rate (%)
+      <input id="distributionRate" type="number" value="50" min="0" max="100" step="1"></label>
+    <label>Years
+      <input id="years" type="number" value="30" min="1" max="100" step="1"></label>
+    <label>Debt to finance initial equity ($bn)
+      <input id="debt" type="number" value="100" min="0" step="1"></label>
+    <label>Debt interest rate (%)
+      <input id="debtRate" type="number" value="4" min="0" max="20" step="0.1"></label>
+  </section>
+
+  <section>
+    <button id="run">Run simulation</button>
+    <button id="reset">Reset to baseline</button>
+    <button id="download">Download CSV</button>
+  </section>
+
+  <section>
+    <h2>Equity trajectory</h2>
+    <canvas id="chart" height="120"></canvas>
+  </section>
+
+  <section>
+    <h2>Summary</h2>
+    <table id="summary"></table>
+  </section>
+
+  <p style="font-size:0.85rem;color:#5a5a5a;margin-top:2rem;">
+  Illustrative model. All monetary values in billions of constant dollars.
+  Simplified annual end-of-period contributions. Excludes financing costs,
+  fees and taxes. This is a mechanical scenario, not a forecast or investment
+  recommendation. Debt is modelled as compounding interest on the initial
+  equity only, with no repayment assumed.
+  </p>
+</main>
+<script type="module">
+import { simulateEquity, subsidyScenario } from '../js/engine/equity.js';
+
+const $ = (id) => document.getElementById(id);
+const els = {
+  initialEquity: $('initialEquity'), annualInvestment: $('annualInvestment'),
+  annualReturn: $('annualReturn'), distributionRate: $('distributionRate'),
+  years: $('years'), debt: $('debt'), debtRate: $('debtRate'),
+  chart: $('chart'), summary: $('summary'),
+  run: $('run'), reset: $('reset'), download: $('download'),
+};
+
+let chart;
+let lastResults = null;
+
+function readParams() {
+  return {
+    initialEquity: Number(els.initialEquity.value),
+    annualInvestment: Number(els.annualInvestment.value),
+    annualReturn: Number(els.annualReturn.value) / 100,
+    distributionRate: Number(els.distributionRate.value) / 100,
+    years: Number(els.years.value),
+    debt: Number(els.debt.value),
+    debtRate: Number(els.debtRate.value) / 100,
+  };
+}
+
+function run() {
+  const p = readParams();
+  const cpg = simulateEquity({ ...p });
+  const noReinvest = simulateEquity({ ...p, distributionRate: 1 });
+  const subsidy = subsidyScenario({ capital: p.initialEquity, years: p.years });
+  const debtCompounded = p.debt * Math.pow(1 + p.debtRate, p.years);
+  const netWorth = cpg.at(-1).closingEquity - debtCompounded;
+  lastResults = { p, cpg, noReinvest, subsidy, debtCompounded, netWorth };
+  render();
+}
+
+function render() {
+  const { cpg, noReinvest, subsidy, p, debtCompounded, netWorth } = lastResults;
+  const labels = cpg.map((s) => s.year);
+  const datasets = [
+    { label: 'CPG reinvestment', data: cpg.map((s) => s.closingEquity), borderColor: '#2e7d32', tension: 0.1 },
+    { label: 'Equity, no reinvestment', data: noReinvest.map((s) => s.closingEquity), borderColor: '#1565c0', tension: 0.1 },
+    { label: 'Conventional subsidy', data: subsidy.map((s) => s.closingEquity), borderColor: '#8d6e63', borderDash: [5, 5], tension: 0.1 },
+  ];
+  if (chart) chart.destroy();
+  chart = new Chart(els.chart, {
+    type: 'line',
+    data: { labels, datasets },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: 'bottom' } },
+      scales: { y: { title: { display: true, text: 'Closing public equity ($bn)' } } },
+    },
+  });
+  const last = cpg.at(-1);
+  els.summary.innerHTML = `
+    <tr><th>Metric (year ${p.years})</th><th>Value</th></tr>
+    <tr><td>CPG closing equity</td><td>$${last.closingEquity.toFixed(1)}bn</td></tr>
+    <tr><td>Distributed income (final year)</td><td>$${last.distributedIncome.toFixed(2)}bn</td></tr>
+    <tr><td>Retained income (final year)</td><td>$${last.retainedIncome.toFixed(2)}bn</td></tr>
+    <tr><td>Compounded debt (if debt-financed)</td><td>$${debtCompounded.toFixed(1)}bn</td></tr>
+    <tr><td>Public net worth (equity minus debt)</td><td>$${netWorth.toFixed(1)}bn</td></tr>
+    <tr><td>Subsidy closing value</td><td>$${subsidy.at(-1).closingEquity.toFixed(1)}bn</td></tr>
+  `;
+}
+
+els.run.addEventListener('click', run);
+els.reset.addEventListener('click', () => {
+  els.initialEquity.value = 100;
+  els.annualInvestment.value = 10;
+  els.annualReturn.value = 5;
+  els.distributionRate.value = 50;
+  els.years.value = 30;
+  els.debt.value = 100;
+  els.debtRate.value = 4;
+  run();
+});
+els.download.addEventListener('click', () => {
+  if (!lastResults) return;
+  const { cpg, noReinvest, subsidy } = lastResults;
+  const rows = cpg.map((s, i) => ({
+    year: s.year,
+    cpg_closing_equity: s.closingEquity.toFixed(2),
+    cpg_distributed: s.distributedIncome.toFixed(2),
+    no_reinvest_closing: noReinvest[i].closingEquity.toFixed(2),
+    subsidy_closing: subsidy[i].closingEquity.toFixed(2),
+  }));
+  const header = Object.keys(rows[0]).join(',');
+  const body = rows.map((r) => Object.values(r).join(',')).join('\n');
+  const blob = new Blob([header + '\n' + body], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'cpg-public-equity-simulation.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+run();
+</script>
+</body>
+</html>
