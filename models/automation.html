@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automation Transition Simulator &mdash; CPG Economic Laboratory</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<header>
+  <nav>
+    <a href="../index.html">CPG Economic Laboratory</a>
+    <a href="../methodology.html">Methodology</a>
+    <a href="../data.html">Data</a>
+    <a href="../research.html">Research</a>
+    <a href="../contribute.html">Contribute</a>
+  </nav>
+</header>
+<main>
+  <h1>03 &middot; Automation Transition Simulator</h1>
+  <p class="lede">Explore how automation adoption affects productivity, the labour share, employment displacement, new job creation, wages and transition periods.</p>
+
+  <section class="controls">
+    <label>Initial GDP index
+      <input id="initialGdp" type="number" value="100" min="1" step="1"></label>
+    <label>Initial employment index
+      <input id="initialEmployment" type="number" value="100" min="1" step="1"></label>
+    <label>Base real GDP growth (%)
+      <input id="realGdpGrowth" type="number" value="1.5" min="-5" max="10" step="0.1"></label>
+    <label>Labour-force growth (%)
+      <input id="labourForceGrowth" type="number" value="0.5" min="-5" max="5" step="0.1"></label>
+    <label>Initial labour share (%)
+      <input id="initialLabourShare" type="number" value="55" min="0" max="100" step="1"></label>
+    <label>Labour-share sensitivity (pp per 100% adoption)
+      <input id="labourShareSensitivity" type="number" value="10" min="0" max="100" step="1"></label>
+    <label>Initial adoption (%)
+      <input id="initialAdoption" type="number" value="0" min="0" max="100" step="1"></label>
+    <label>Final adoption (%)
+      <input id="finalAdoption" type="number" value="30" min="0" max="100" step="1"></label>
+    <label>Productivity uplift at 100% adoption (pp)
+      <input id="productivityUpliftPerFullAdoption" type="number" value="1" min="0" max="20" step="0.1"></label>
+    <label>Gross displacement at 100% adoption (%)
+      <input id="displacementPerFullAdoption" type="number" value="40" min="0" max="100" step="1"></label>
+    <label>New job creation at 100% adoption (%)
+      <input id="newJobCreationPerFullAdoption" type="number" value="25" min="0" max="100" step="1"></label>
+    <label>Retraining / reabsorption rate (% of pool per year)
+      <input id="retrainingRate" type="number" value="20" min="0" max="100" step="1"></label>
+    <label>Years
+      <input id="years" type="number" value="30" min="1" max="100" step="1"></label>
+  </section>
+
+  <section>
+    <button id="run">Run simulation</button>
+    <button id="presetBaseline" class="preset">Baseline (30% adoption)</button>
+    <button id="presetFastAi" class="preset">Fast AI (100% adoption)</button>
+    <button id="presetSlowRetraining" class="preset">Slow retraining (5%)</button>
+    <button id="presetNoNewJobs" class="preset">No new jobs</button>
+    <button id="presetHighProductivity" class="preset">High productivity uplift (2pp)</button>
+    <button id="download">Download CSV</button>
+  </section>
+
+  <section>
+    <h2>Labour share, employment loss and wage gap (%)</h2>
+    <canvas id="chart" height="130"></canvas>
+    <p id="chartNote" style="font-size:0.85rem;color:#5a5a5a;"></p>
+  </section>
+
+  <section>
+    <h2>Summary at horizon</h2>
+    <table id="summary"></table>
+  </section>
+
+  <p style="font-size:0.85rem;color:#5a5a5a;margin-top:2rem;">
+  Illustrative model. Adoption is a linear path from initial to final adoption over the horizon. Productivity uplift scales with prior-year adoption. Displacement and new job creation are gross annual flows proportional to the change in adoption; the displaced pool is reduced by retraining and new-job absorption. Excludes general-equilibrium effects, participation responses, regional variation and fiscal feedback. Not a forecast.
+  </p>
+</main>
+<script type="module">
+import { simulateAutomation } from '../js/engine/automation.js';
+
+const $ = (id) => document.getElementById(id);
+const ids = [
+  'initialGdp','initialEmployment','realGdpGrowth','labourForceGrowth',
+  'initialLabourShare','labourShareSensitivity','initialAdoption','finalAdoption',
+  'productivityUpliftPerFullAdoption','displacementPerFullAdoption',
+  'newJobCreationPerFullAdoption','retrainingRate','years',
+];
+const els = Object.fromEntries(ids.map((id) => [id, $(id)]));
+const chartEl = $('chart');
+const chartNote = $('chartNote');
+const summaryEl = $('summary');
+
+let chart;
+let lastStates = null;
+
+function readParams() {
+  return {
+    initialGdp: Number(els.initialGdp.value),
+    initialEmployment: Number(els.initialEmployment.value),
+    realGdpGrowth: Number(els.realGdpGrowth.value) / 100,
+    labourForceGrowth: Number(els.labourForceGrowth.value) / 100,
+    initialLabourShare: Number(els.initialLabourShare.value) / 100,
+    labourShareSensitivity: Number(els.labourShareSensitivity.value) / 100,
+    initialAdoption: Number(els.initialAdoption.value) / 100,
+    finalAdoption: Number(els.finalAdoption.value) / 100,
+    productivityUpliftPerFullAdoption: Number(els.productivityUpliftPerFullAdoption.value) / 100,
+    displacementPerFullAdoption: Number(els.displacementPerFullAdoption.value) / 100,
+    newJobCreationPerFullAdoption: Number(els.newJobCreationPerFullAdoption.value) / 100,
+    retrainingRate: Number(els.retrainingRate.value) / 100,
+    years: Number(els.years.value),
+  };
+}
+
+function renderSummary(s) {
+  const last = s.at(-1);
+  const pct = (v) => (v * 100).toFixed(2);
+  summaryEl.innerHTML = `
+    <tr><th>Metric (year ${last.year})</th><th>Value</th></tr>
+    <tr><td>Adoption</td><td>${pct(last.adoption)}%</td></tr>
+    <tr><td>GDP index</td><td>${last.gdp.toFixed(1)}</td></tr>
+    <tr><td>Productivity growth (final year)</td><td>${pct(last.productivityGrowth)}%</td></tr>
+    <tr><td>Labour share / capital share</td><td>${pct(last.labourShare)}% / ${pct(last.capitalShare)}%</td></tr>
+    <tr><td>Employment loss</td><td>${pct(last.employmentLossShare)}% of baseline employment</td></tr>
+    <tr><td>Wage gap vs counterfactual</td><td>${pct(last.wageGapShare)}%</td></tr>
+    <tr><td>Cumulative gross displaced</td><td>${last.cumulativeDisplaced.toFixed(2)} (index units)</td></tr>
+    <tr><td>Cumulative reemployed</td><td>${last.cumulativeReemployed.toFixed(2)} (index units)</td></tr>
+    <tr><td>Displaced pool</td><td>${last.displacedPool.toFixed(2)} (index units)</td></tr>
+  `;
+}
+
+function drawChart(s) {
+  if (typeof Chart === 'undefined') {
+    chartNote.textContent = 'Chart.js unavailable (CDN blocked or offline). The table above is still calculated locally.';
+    return;
+  }
+  chartNote.textContent = '';
+  const labels = s.map((x) => x.year);
+  const pct = (v) => +(v * 100).toFixed(2);
+  if (chart) chart.destroy();
+  chart = new Chart(chartEl, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Labour share (% GDP)', data: s.map((x) => pct(x.labourShare)), borderColor: '#2e7d32', tension: 0.1 },
+        { label: 'Employment loss (% baseline)', data: s.map((x) => pct(x.employmentLossShare)), borderColor: '#1565c0', tension: 0.1 },
+        { label: 'Wage gap vs counterfactual (%)', data: s.map((x) => pct(x.wageGapShare)), borderColor: '#8d6e63', tension: 0.1 },
+      ],
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: 'bottom' } },
+      scales: { y: { title: { display: true, text: '%' } } },
+    },
+  });
+}
+
+function run() {
+  lastStates = simulateAutomation(readParams());
+  renderSummary(lastStates);
+  if (typeof Chart === 'undefined') {
+    chartNote.textContent = 'Loading Chart.js...';
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js';
+    script.onload = () => drawChart(lastStates);
+    script.onerror = () => drawChart(lastStates);
+    document.head.appendChild(script);
+    setTimeout(() => { if (typeof Chart === 'undefined') drawChart(lastStates); }, 4000);
+  } else {
+    drawChart(lastStates);
+  }
+}
+
+const presets = {
+  presetBaseline: {},
+  presetFastAi: { finalAdoption: 100 },
+  presetSlowRetraining: { retrainingRate: 5 },
+  presetNoNewJobs: { newJobCreationPerFullAdoption: 0 },
+  presetHighProductivity: { productivityUpliftPerFullAdoption: 2 },
+};
+
+function applyPreset(overrides) {
+  const base = {
+    initialGdp: 100, initialEmployment: 100, realGdpGrowth: 1.5, labourForceGrowth: 0.5,
+    initialLabourShare: 55, labourShareSensitivity: 10, initialAdoption: 0, finalAdoption: 30,
+    productivityUpliftPerFullAdoption: 1, displacementPerFullAdoption: 40,
+    newJobCreationPerFullAdoption: 25, retrainingRate: 20, years: 30,
+  };
+  const merged = { ...base, ...overrides };
+  for (const [k, v] of Object.entries(merged)) els[k].value = v;
+  run();
+}
+
+$('run').addEventListener('click', run);
+for (const [id, overrides] of Object.entries(presets)) {
+  $(id).addEventListener('click', () => applyPreset(overrides));
+}
+
+$('download').addEventListener('click', () => {
+  if (!lastStates) return;
+  const rows = lastStates.map((s) => ({
+    year: s.year,
+    adoption_pct: (s.adoption * 100).toFixed(2),
+    gdp_index: s.gdp.toFixed(2),
+    productivity_growth_pct: (s.productivityGrowth * 100).toFixed(3),
+    labour_share_pct: (s.labourShare * 100).toFixed(3),
+    employment_loss_pct: (s.employmentLossShare * 100).toFixed(3),
+    wage_gap_pct: (s.wageGapShare * 100).toFixed(3),
+    displaced_pool_index: s.displacedPool.toFixed(3),
+  }));
+  const header = Object.keys(rows[0]).join(',');
+  const body = rows.map((r) => Object.values(r).join(',')).join('\n');
+  const blob = new Blob([header + '\n' + body], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'cpg-automation-simulation.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+run();
+</script>
+</body>
+</html>
