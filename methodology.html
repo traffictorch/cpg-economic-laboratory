@@ -39,9 +39,7 @@ Closing equity stock         E&prime; = E + Q + annual investment</code></pre>
 Public net worth             N = E &minus; D</code></pre>
   <p>Here &rho; is the effective real interest rate on public debt and F is the primary fiscal balance before interest. Public net worth is a deliberately narrow measure: a complete public-sector balance sheet would also include infrastructure, land, public enterprises, pension obligations and other commitments.</p>
 
-  <div class="note">
-  <strong>What v0.1 implements.</strong> The first simulator implements the asset-accumulation identities only: equity stock, total return, distributed income, retained income, subsidy comparison and debt-financed net worth. Tax revenue, public spending, productivity savings and the full primary balance are specified here and will be implemented in the Public Revenue Simulator (Phase 2).
-  </div>
+  <div class="note"><strong>What v1.0 implements.</strong> All six modules are live: public equity accumulation, public revenue and primary balance, automation transition, prosperity distribution (five allocation mechanisms), governance risk, and the integrated stress test. The test suite contains 54 tests including explicit failure cases. Version 0.1 implemented only the equity identities; v1.0 connects all modules while preserving the same accounting rule: retained returns are never counted as recurring revenue.</div>
 
   <h2>Baseline assumptions</h2>
   <p>The baseline uses real values, with inflation excluded. The following figures are modelling choices, not empirical estimates for a particular country. They can be replaced with country-specific data.</p>
@@ -104,7 +102,7 @@ Public net worth             N = E &minus; D</code></pre>
   <p>Source code, assumptions, scenarios and the Australian baseline are all public in the repository. Anyone can fork the site, change assumptions, add models, introduce alternative theories or challenge the calculations. See <a href="contribute.html">Contribute</a>.</p>
 
   <h2>Version and provenance</h2>
-  <p>Version 0.1, published 26 December 2026. Companion to <em>Collective Prosperity Governance: Reimagining Wealth, Work and Society in the Age of AI and Automation</em> by Ylia Callan, especially Appendix B (Fiscal Modelling Framework and Sensitivity Analysis). Independent research project, not an official government economic model. MIT licence.</p>
+  <p>Version 1.0, published 26 December 2026. Companion to <em>Collective Prosperity Governance: Reimagining Wealth, Work and Society in the Age of AI and Automation</em> by Ylia Callan, especially Appendix B (Fiscal Modelling Framework and Sensitivity Analysis). Independent research project, not an official government economic model. MIT licence.</p>
 </main>
 <footer>
   <p>Open source, MIT licence, independent research project, not an official government economic model.</p>

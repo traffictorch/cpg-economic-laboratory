@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>research, CPG Economic Laboratory</title>
+<title>Research &mdash; CPG Economic Laboratory</title>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -17,8 +17,54 @@
   </nav>
 </header>
 <main>
-  <h1>research</h1>
-  <p class="lede">This page is being written. Content will appear here as the laboratory develops.</p>
+  <h1>Research</h1>
+  <p class="lede">Findings, Appendix B benchmarks, reproducible tests and open questions.</p>
+
+  <h2>Appendix B fiscal model: benchmark results</h2>
+  <p>The Public Revenue Simulator implements the Appendix B identities and reproduces the 30-year sensitivity table. Results are illustrative arithmetic under the stated assumptions, not forecasts.</p>
+  <table>
+    <tr><th>Scenario</th><th>Public equity (% GDP)</th><th>Distributed income (% GDP)</th><th>Primary balance (% GDP)</th></tr>
+    <tr><td>Baseline (5% return, 50% distribution)</td><td>47.6%</td><td>1.19%</td><td>+0.36% to +0.39%</td></tr>
+    <tr><td>Low return (3%)</td><td>39.6%</td><td>0.59%</td><td>&minus;0.21%</td></tr>
+    <tr><td>High return (7%)</td><td>57.7%</td><td>2.02%</td><td>+1.22%</td></tr>
+    <tr><td>Faster AI adoption (labour share 45%)</td><td>47.6%</td><td>1.19%</td><td>&minus;0.31%</td></tr>
+    <tr><td>Low capital-tax capture (&theta; = 50%)</td><td>47.6%</td><td>1.19%</td><td>&minus;4.41%</td></tr>
+    <tr><td>Productivity saving (1% of spending)</td><td>47.6%</td><td>1.19%</td><td>+0.64%</td></tr>
+    <tr><td>Lower public investment (0.5% GDP)</td><td>30.5%</td><td>0.76%</td><td>+0.46%</td></tr>
+  </table>
+  <div class="warning">
+  <strong>Key negative result.</strong> If only half of the capital income tax base is effectively captured, the primary balance falls to roughly &minus;4.4% of GDP. Public equity alone is not large enough to offset a severe loss of capital-tax revenue. This is why CPG relies on complementary mechanisms rather than a single source.
+  </div>
+
+  <h2>What the six modules test</h2>
+  <ol>
+    <li><strong>Public Equity</strong>: whether ownership accumulation beats a conventional subsidy, including debt-financed and loss scenarios.</li>
+    <li><strong>Public Revenue</strong>: how returns, capital capture, labour-share decline and productivity savings enter the primary balance.</li>
+    <li><strong>Automation Transition</strong>: the arithmetic of adoption, labour share, displacement flows, retraining and wage gaps.</li>
+    <li><strong>Prosperity Distribution</strong>: how universal, targeted, proportional, shared-services and reinvestment allocations affect Gini and decile shares.</li>
+    <li><strong>Governance Risk</strong>: how labelled illustrative risk parameters translate into return drag, misallocation, raids and net worth.</li>
+    <li><strong>Integrated Stress Test</strong>: simultaneous recession, crash, interest shock, AI disappointment, displacement and governance stress against a baseline path.</li>
+  </ol>
+
+  <h2>Reproducibility</h2>
+  <p>All calculations run locally in the browser and in Node. The test suite contains 54 tests across five engine files:</p>
+  <pre><code>node --test</code></pre>
+  <p>Tests assert both success and failure conditions, including: low return with compounding debt interest produces negative net worth; a single &minus;40% loss year pushes equity below a static subsidy; low capital capture produces ~&minus;4.41% primary balance; zero retraining accumulates all gross displacement; a captured governance fund falls below a static subsidy; and severe combined shocks reduce net worth below baseline even from zero initial debt.</p>
+
+  <h2>Open research questions and evidence gaps</h2>
+  <ul>
+    <li><strong>Additionality:</strong> does public equity create activity that would not otherwise occur, or crowd out private capital?</li>
+    <li><strong>Return risk:</strong> what is the realistic distribution of long-run real returns for infrastructure and technology assets under public ownership?</li>
+    <li><strong>Capital-tax capture:</strong> how mobile is the capital tax base under increasing automation, and what capture rate &theta; is plausible?</li>
+    <li><strong>Governance quality:</strong> which institutional safeguards measurably reduce political capture and misallocation?</li>
+    <li><strong>Distribution mechanisms:</strong> how do cash dividends versus shared services affect measured inequality, work incentives and political durability?</li>
+    <li><strong>Transition dynamics:</strong> what retraining and job-creation rates are achievable during rapid automation?</li>
+    <li><strong>General equilibrium:</strong> how would large-scale public ownership affect wages, prices, investment and innovation?</li>
+    <li><strong>Ecological limits:</strong> how do energy, materials, land and water constraints bound the portfolio?</li>
+  </ul>
+
+  <h2>Relationship to the book</h2>
+  <p>This laboratory is a companion to <em>Collective Prosperity Governance: Reimagining Wealth, Work and Society in the Age of AI and Automation</em> by Ylia Callan. It implements selected mechanisms from Appendix B (Fiscal Modelling Framework and Sensitivity Analysis) and related appendices, and exposes them for independent testing and criticism.</p>
 </main>
 <footer>
   <p>Open source, MIT licence, independent research project, not an official government economic model.</p>

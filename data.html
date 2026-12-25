@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>data, CPG Economic Laboratory</title>
+<title>Data &mdash; CPG Economic Laboratory</title>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -17,8 +17,53 @@
   </nav>
 </header>
 <main>
-  <h1>data</h1>
-  <p class="lede">This page is being written. Content will appear here as the laboratory develops.</p>
+  <h1>Data</h1>
+  <p class="lede">Sources, datasets and empirical anchors. Historical data is distinguished from forecasts and illustrative model inputs.</p>
+
+  <h2>Australia reference baseline</h2>
+  <p>The first reference economy is Australia. This is not because CPG is an Australian-only framework, but because a credible starting point needs documented real-world anchors. Data lives in <code>data/baseline-au.json</code>; benchmarks live in <code>data/benchmarks.json</code>.</p>
+
+  <table>
+    <tr><th>Indicator</th><th>Value</th><th>Source</th><th>Status / note</th></tr>
+    <tr><td>Real GDP growth (2025-26)</td><td>2.3%</td><td>Australian Treasury Budget 2025-26</td><td>Outcome; not the model's long-run input</td></tr>
+    <tr><td>GDP per capita growth (2025-26)</td><td>0.8%</td><td>Treasury Budget 2025-26</td><td>Context</td></tr>
+    <tr><td>Household saving ratio (2025-26)</td><td>6.1%</td><td>Treasury Budget 2025-26</td><td>Context</td></tr>
+    <tr><td>Long-run real GDP growth assumption</td><td>1.5% p.a.</td><td>CPG Appendix B</td><td>Modelling choice</td></tr>
+    <tr><td>Net debt (2025-26)</td><td>34.8% of GDP</td><td>Treasury Budget 2025-26</td><td>Fiscal anchor</td></tr>
+    <tr><td>Net debt (2028-29, projected)</td><td>37.9% of GDP</td><td>Treasury Budget 2025-26</td><td>Projection</td></tr>
+    <tr><td>Public debt interest (2025-26)</td><td>1.7% of GDP</td><td>Treasury Budget 2025-26</td><td>Fiscal anchor</td></tr>
+    <tr><td>Public debt interest (2028-29, projected)</td><td>2.1% of GDP</td><td>Treasury Budget 2025-26</td><td>Projection</td></tr>
+    <tr><td>Labour share of national output (2024)</td><td>47.9%</td><td>ABS / Treasury analysis</td><td>Down from 52.4% in 1980</td></tr>
+    <tr><td>Household income Gini</td><td>0.300</td><td>ABS Household Income and Wealth</td><td>Empirical context</td></tr>
+    <tr><td>Household wealth Gini</td><td>0.606</td><td>ABS Household Income and Wealth</td><td>Empirical context</td></tr>
+  </table>
+
+  <h2>Sovereign wealth benchmarks</h2>
+  <p>These returns provide context for the baseline 5% real return assumption. They are not planning guarantees.</p>
+  <table>
+    <tr><th>Fund / metric</th><th>Value</th><th>Source</th><th>Note</th></tr>
+    <tr><td>Norway GPFG (2024 nominal return)</td><td>13.1%</td><td>NBIM annual report 2024</td><td>Exceptional equity year; not a planning assumption</td></tr>
+    <tr><td>Alaska Permanent Fund (42-year annualised real return)</td><td>6.06%</td><td>APFC historical returns</td><td>Long-run real benchmark</td></tr>
+    <tr><td>Alaska Permanent Fund (recent realised return)</td><td>7.4%</td><td>APFC annual report</td><td>Context for central case</td></tr>
+  </table>
+
+  <h2>What is empirical and what is assumption</h2>
+  <p>Each simulator distinguishes three categories:</p>
+  <ul>
+    <li><strong>Empirical anchors</strong>: observed historical values with a named source and date (e.g., Australia's 2024 labour share at 47.9%, net debt at 34.8% of GDP).</li>
+    <li><strong>Projections</strong>: official forward estimates (e.g., net debt reaching 37.9% of GDP by 2028-29).</li>
+    <li><strong>Illustrative modelling inputs</strong>: transparent assumptions used to test arithmetic (e.g., 5% real return, 50% distribution rate, 30% effective labour tax, 20% effective capital tax, &theta; capital-tax capture).</li>
+  </ul>
+
+  <div class="note">
+  <strong>Provenance rule.</strong> Model assumptions can be replaced with country-specific data. If you recalibrate a module for another economy, document the source, date, definition and any adjustment in your fork and submit it under <a href="contribute.html">Contribute</a>.
+  </div>
+
+  <h2>Machine-readable files</h2>
+  <ul>
+    <li><a href="data/baseline-au.json"><code>data/baseline-au.json</code></a> &mdash; Australian macro, fiscal, distribution and benchmark context.</li>
+    <li><a href="data/benchmarks.json"><code>data/benchmarks.json</code></a> &mdash; Sovereign wealth and Australian indicator reference table.</li>
+  </ul>
 </main>
 <footer>
   <p>Open source, MIT licence, independent research project, not an official government economic model.</p>

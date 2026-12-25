@@ -10,27 +10,52 @@ transparent, accessible and independently testable.
 
 ## Principles
 
-- Open source.
-- Transparent assumptions.
+- Open source (MIT licence).
+- Transparent assumptions with provenance.
 - Reproducible calculations.
 - Independent criticism.
 - No predetermined outcomes.
 - Evidence before expansion.
 
-## Status
+## Live site
 
-Phase 1: Public Equity Simulator.
+https://traffictorch.github.io/cpg-economic-laboratory/
+
+## Modules
+
+1. Public Equity Simulator (equity vs subsidy, reinvestment, debt, losses)
+2. Public Revenue Simulator (Appendix B primary balance and sensitivity)
+3. Automation Transition Simulator (adoption, labour share, displacement, wages)
+4. Prosperity Distribution Simulator (five allocation mechanisms, Gini)
+5. Governance & Institutional Risk Simulator (safeguards, capture, shocks)
+6. Integrated Economic Stress Test (baseline vs simultaneous shocks)
+
+## Architecture
+
+- Pure calculation engines in `js/engine/` with no DOM dependency.
+- Each engine is imported by both its HTML page and `node --test`.
+- No backend, database, build step or tracking.
 
 ## Run locally
 
-Run the test suite with: node --test
+Run the test suite (54 tests):
 
-Serve the site with: python3 -m http.server 8000
+    node --test
 
-Then open http://localhost:8000 in a browser.
+Serve the site:
+
+    python3 -m http.server 8000
+
+Then open http://localhost:8000.
+
+## Challenge CPG
+
+See `contribute.html` for reproducible failure scenarios. Fork, modify, add
+models, upload alternative datasets, challenge calculations or submit
+competing scenarios.
 
 ## Relationship to the book
 
-A companion to Collective Prosperity Governance: Reimagining Wealth, Work and
-Society in the Age of AI and Automation by Ylia Callan. Independent research
+A companion to *Collective Prosperity Governance: Reimagining Wealth, Work and
+Society in the Age of AI and Automation* by Ylia Callan. Independent research
 project, not an official government economic model.

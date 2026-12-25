@@ -1,0 +1,42 @@
+{
+  "meta": {
+    "description": "Empirical anchors and sovereign wealth benchmarks for CPG modelling context",
+    "updated": "2026-12-26",
+    "note": "Benchmarks provide context only. They are not guaranteed returns or inputs to the baseline 5% assumption."
+  },
+  "sovereign_wealth": [
+    {
+      "fund": "Norway Government Pension Fund Global (GPFG)",
+      "metric": "2024 nominal return",
+      "value": 0.131,
+      "source": "NBIM annual report 2024",
+      "note": "Exceptional equity year; not a planning assumption"
+    },
+    {
+      "fund": "Alaska Permanent Fund Corporation (APFC)",
+      "metric": "42-year annualised real return",
+      "value": 0.0606,
+      "source": "APFC historical returns",
+      "note": "Long-run real return benchmark"
+    },
+    {
+      "fund": "Alaska Permanent Fund Corporation (APFC)",
+      "metric": "Realised return (recent reported)",
+      "value": 0.074,
+      "source": "APFC annual report",
+      "note": "Context for 5% central case"
+    }
+  ],
+  "australia": [
+    { "metric": "Real GDP growth 2025-26", "value": 0.023, "source": "Australian Treasury Budget 2025-26" },
+    { "metric": "GDP per capita growth 2025-26", "value": 0.008, "source": "Australian Treasury Budget 2025-26" },
+    { "metric": "Household saving ratio 2025-26", "value": 0.061, "source": "Australian Treasury Budget 2025-26" },
+    { "metric": "Net debt 2025-26 (% GDP)", "value": 0.348, "source": "Australian Treasury Budget 2025-26" },
+    { "metric": "Projected net debt 2028-29 (% GDP)", "value": 0.379, "source": "Australian Treasury Budget 2025-26" },
+    { "metric": "Public debt interest 2025-26 (% GDP)", "value": 0.017, "source": "Australian Treasury Budget 2025-26" },
+    { "metric": "Projected public debt interest 2028-29 (% GDP)", "value": 0.021, "source": "Australian Treasury Budget 2025-26" },
+    { "metric": "Labour share of national output (2024)", "value": 0.479, "source": "ABS / Treasury analysis; down from 0.524 in 1980" },
+    { "metric": "Household income Gini", "value": 0.300, "source": "ABS Household Income and Wealth" },
+    { "metric": "Household wealth Gini", "value": 0.606, "source": "ABS Household Income and Wealth" }
+  ]
+}

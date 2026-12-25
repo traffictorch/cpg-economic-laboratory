@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>contribute, CPG Economic Laboratory</title>
+<title>Contribute &mdash; CPG Economic Laboratory</title>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -17,8 +17,48 @@
   </nav>
 </header>
 <main>
-  <h1>contribute</h1>
-  <p class="lede">This page is being written. Content will appear here as the laboratory develops.</p>
+  <h1>Contribute &amp; Challenge CPG</h1>
+  <p class="lede">The platform is designed to discover whether, where and under what conditions CPG works better than alternatives &mdash; not to prove that it does.</p>
+
+  <h2>Challenge CPG: reproducible failure scenarios</h2>
+  <p>You can test whether the framework fails by setting the parameters below in the relevant simulator. If a scenario shows CPG underperforming, that is a contribution.</p>
+  <table>
+    <tr><th>Challenge question</th><th>Where to test it</th><th>Suggested parameters</th></tr>
+    <tr><td>Can conventional taxation outperform public equity?</td><td>Public Equity / Public Revenue</td><td>Return 2%, debt 100bn at 5%, compare net worth vs static subsidy</td></tr>
+    <tr><td>What happens when the portfolio loses 30% of its value?</td><td>Governance Risk</td><td>Scandal shock year 10, loss 30%</td></tr>
+    <tr><td>Can CPG work in countries with weak institutions?</td><td>Governance Risk</td><td>Preset "Weak institutions" or "Captured fund"</td></tr>
+    <tr><td>Does public ownership necessarily improve distribution?</td><td>Prosperity Distribution</td><td>Compare "Proportional" vs "Universal" vs "Reinvest"</td></tr>
+    <tr><td>What happens if AI productivity rises but consumer demand/employment falls?</td><td>Integrated Stress Test</td><td>Preset "AI disappointment" or "Perfect storm"</td></tr>
+    <tr><td>What if capital income escapes tax?</td><td>Public Revenue</td><td>Capital-tax capture &theta; = 50% (produces ~&minus;4.41% primary balance)</td></tr>
+  </table>
+
+  <h2>How to contribute</h2>
+  <ol>
+    <li><strong>Fork the repository</strong>: <code>github.com/traffictorch/cpg-economic-laboratory</code>.</li>
+    <li><strong>Change assumptions or add models</strong>: edit pure calculation modules in <code>js/engine/</code> and add matching tests in <code>tests/</code>.</li>
+    <li><strong>Introduce alternative theories</strong>: add a new module page under <code>models/</code> and document its identities on <code>methodology.html</code>.</li>
+    <li><strong>Upload alternative datasets</strong>: add JSON files under <code>data/</code> with source, date, definition and adjustments documented.</li>
+    <li><strong>Submit corrections or competing scenarios</strong>: open an issue or pull request explaining the assumption, the arithmetic and the outcome.</li>
+  </ol>
+
+  <h2>Principles for contributions</h2>
+  <ul>
+    <li>Open source (MIT licence).</li>
+    <li>Transparent assumptions with provenance.</li>
+    <li>Reproducible calculations: pure engine functions, no hidden DOM dependence.</li>
+    <li>Independent criticism welcome.</li>
+    <li>No predetermined outcomes.</li>
+    <li>Evidence before expansion.</li>
+  </ul>
+
+  <div class="note">
+  <strong>Engineering rule.</strong> Every new calculation must be in a pure module that the browser page and <code>node --test</code> both import. If a result cannot be reproduced from the repository alone, it does not belong in the model.
+  </div>
+
+  <h2>Run locally</h2>
+  <pre><code>node --test
+python3 -m http.server 8000</code></pre>
+  <p>Then open <code>http://localhost:8000</code>. No database, accounts, APIs or server costs.</p>
 </main>
 <footer>
   <p>Open source, MIT licence, independent research project, not an official government economic model.</p>
