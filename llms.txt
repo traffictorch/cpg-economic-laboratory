@@ -1,0 +1,38 @@
+# Collective Prosperity Governance (CPG) Economic Laboratory
+
+> An open-source (MIT) economic modelling and experimentation platform for Collective Prosperity Governance: Reimagining Wealth, Work and Society in the Age of AI and Automation by Ylia Callan. Six interactive simulators, transparent assumptions, 54 automated tests, and a free companion book PDF.
+
+## Core pages
+
+- [Home](https://traffictorch.github.io/cpg-economic-laboratory/): Overview, thematic domains, six models, and Challenge CPG.
+- [The Book](https://traffictorch.github.io/cpg-economic-laboratory/book.html): Synopsis, full table of contents, chapter-to-simulator links, and direct PDF links.
+- [Book PDF](https://traffictorch.github.io/cpg-economic-laboratory/book/collective-prosperity-governance.pdf): Free PDF edition (v1.0, 26 December 2026).
+- [FAQ](https://traffictorch.github.io/cpg-economic-laboratory/faq.html): Concise answers about CPG, baseline results, failure conditions and how to challenge the framework.
+- [Methodology](https://traffictorch.github.io/cpg-economic-laboratory/methodology.html): Accounting identities, baseline assumptions, exclusions, failure conditions, glossary and reproducibility rules.
+- [Data](https://traffictorch.github.io/cpg-economic-laboratory/data.html): Australian fiscal/distribution anchors and sovereign wealth benchmarks.
+- [Research](https://traffictorch.github.io/cpg-economic-laboratory/research.html): Appendix B benchmark results, what the six modules test, and open evidence gaps.
+- [Contribute](https://traffictorch.github.io/cpg-economic-laboratory/contribute.html): Reproducible failure scenarios and instructions for forking, modifying and challenging CPG.
+
+## Interactive simulators
+
+- [01 · Public Equity Simulator](https://traffictorch.github.io/cpg-economic-laboratory/models/public-equity.html): Compares subsidy, public equity and CPG reinvestment, including debt-financed and loss scenarios; tracks public net worth = equity minus debt.
+- [02 · Public Revenue Simulator](https://traffictorch.github.io/cpg-economic-laboratory/models/public-revenue.html): Implements Appendix B fiscal identities and sensitivity. Baseline year-30 primary balance ~+0.36% to +0.39% of GDP; low capital capture (theta = 50%) ~-4.41%; fast AI labour share 45% ~-0.31%; low return 3% ~-0.21%; 1% productivity saving ~+0.64%.
+- [03 · Automation Transition Simulator](https://traffictorch.github.io/cpg-economic-laboratory/models/automation.html): Automation adoption, labour share (55% to 52% baseline or 45% fast AI), displacement flows, retraining, new jobs and wage gap.
+- [04 · Prosperity Distribution Simulator](https://traffictorch.github.io/cpg-economic-laboratory/models/distribution.html): Five allocation mechanisms (universal, targeted bottom half, proportional, shared services, reinvest), decile income shares and Gini anchors (~0.300 income, ~0.606 wealth).
+- [05 · Governance and Institutional Risk Simulator](https://traffictorch.github.io/cpg-economic-laboratory/models/governance.html): Labelled illustrative risks — transparency, independent oversight, accountability, political interference, corruption exposure, misallocation, scandal shocks and raids.
+- [06 · Integrated Economic Stress Test](https://traffictorch.github.io/cpg-economic-laboratory/models/stress-test.html): Baseline vs simultaneously shocked paths (recession, asset crash, interest shock, return haircut, capital-capture drop, automation displacement, governance stress).
+
+## Machine-readable data
+
+- [FAQ JSON](https://traffictorch.github.io/cpg-economic-laboratory/data/faq.json): Questions and answers with matching FAQPage schema.
+- [Definitions JSON](https://traffictorch.github.io/cpg-economic-laboratory/data/definitions.json): Glossary with matching DefinedTermSet schema.
+- [Australian baseline JSON](https://traffictorch.github.io/cpg-economic-laboratory/data/baseline-au.json): Macro, fiscal and distribution anchors.
+- [Benchmarks JSON](https://traffictorch.github.io/cpg-economic-laboratory/data/benchmarks.json): Sovereign wealth and Australian indicator reference table.
+
+## Key facts
+
+- Author: Ylia Callan.
+- Book: Collective Prosperity Governance: Reimagining Wealth, Work and Society in the Age of AI and Automation (v1.0, 26 December 2026, free PDF, MIT licence).
+- Accounting rule: only distributed investment income enters recurring public revenue; retained returns grow the public asset base and are never double-counted.
+- Verification: 54 automated tests via node --test, including explicit failure cases (negative net worth under low returns and high debt interest; equity below static subsidy after a large loss; ~-4.41% primary balance under low capital-tax capture; captured governance fund underperforming subsidy).
+- Status: independent open-source research project, not an official government economic model.

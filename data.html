@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="css/style.css">
 
+  
   <title>Data — CPG Economic Laboratory</title>
   <meta name="description" content="Australian fiscal and distribution baseline, sovereign wealth benchmarks, and machine-readable datasets for CPG modelling.">
   <meta name="robots" content="index,follow">
+  <meta name="author" content="Ylia Callan">
   <meta name="theme-color" content="#1f5c2e">
   <link rel="canonical" href="https://traffictorch.github.io/cpg-economic-laboratory/data.html">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -16,6 +18,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta property="og:site_name" content="CPG Economic Laboratory">
   <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_AU">
   <meta property="og:title" content="Data — CPG Economic Laboratory">
   <meta property="og:description" content="Australian fiscal and distribution baseline, sovereign wealth benchmarks, and machine-readable datasets for CPG modelling.">
   <meta property="og:url" content="https://traffictorch.github.io/cpg-economic-laboratory/data.html">
@@ -27,7 +30,7 @@
   <meta name="twitter:title" content="Data — CPG Economic Laboratory">
   <meta name="twitter:description" content="Australian fiscal and distribution baseline, sovereign wealth benchmarks, and machine-readable datasets for CPG modelling.">
   <meta name="twitter:image" content="https://traffictorch.github.io/cpg-economic-laboratory/cpg-economic-laboratory.png">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Dataset","name":"CPG Economic Laboratory Baseline and Benchmarks","url":"https://traffictorch.github.io/cpg-economic-laboratory/data.html","license":"https://opensource.org/licenses/MIT"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://traffictorch.github.io/cpg-economic-laboratory/#website","url":"https://traffictorch.github.io/cpg-economic-laboratory/","name":"CPG Economic Laboratory","description":"Open-source economic modelling and experimentation platform for Collective Prosperity Governance, with six interactive simulators and 54 reproducible tests.","inLanguage":"en","author":{"@id":"https://traffictorch.github.io/cpg-economic-laboratory/#author"},"publisher":{"@id":"https://traffictorch.github.io/cpg-economic-laboratory/#author"}},{"@type":"Person","@id":"https://traffictorch.github.io/cpg-economic-laboratory/#author","name":"Ylia Callan","url":"https://traffictorch.github.io/cpg-economic-laboratory/book.html","jobTitle":"Author and independent researcher","description":"Author of Collective Prosperity Governance: Reimagining Wealth, Work and Society in the Age of AI and Automation and creator of the CPG Economic Laboratory."},{"@type":"BreadcrumbList","@id":"https://traffictorch.github.io/cpg-economic-laboratory/data.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://traffictorch.github.io/cpg-economic-laboratory/"},{"@type":"ListItem","position":2,"name":"Data","item":"https://traffictorch.github.io/cpg-economic-laboratory/data.html"}]},{"@type":"Dataset","@id":"https://traffictorch.github.io/cpg-economic-laboratory/data.html#dataset","name":"CPG Economic Laboratory Baseline and Benchmarks","description":"Australian macro, fiscal and distribution anchors and sovereign wealth benchmarks with source provenance.","url":"https://traffictorch.github.io/cpg-economic-laboratory/data.html","license":"https://opensource.org/licenses/MIT","creator":{"@id":"https://traffictorch.github.io/cpg-economic-laboratory/#author"},"isAccessibleForFree":true,"distribution":[{"@type":"DataDownload","contentUrl":"https://traffictorch.github.io/cpg-economic-laboratory/data/baseline-au.json","encodingFormat":"application/json","name":"Australian baseline JSON"},{"@type":"DataDownload","contentUrl":"https://traffictorch.github.io/cpg-economic-laboratory/data/benchmarks.json","encodingFormat":"application/json","name":"Sovereign wealth and Australian benchmarks JSON"},{"@type":"DataDownload","contentUrl":"https://traffictorch.github.io/cpg-economic-laboratory/data/faq.json","encodingFormat":"application/json","name":"FAQ JSON"},{"@type":"DataDownload","contentUrl":"https://traffictorch.github.io/cpg-economic-laboratory/data/definitions.json","encodingFormat":"application/json","name":"Definitions JSON"}]}]}</script>
 </head>
 <body>
 <header>
@@ -37,12 +40,15 @@
     <a href="methodology.html">Methodology</a>
     <a href="data.html">Data</a>
     <a href="research.html">Research</a>
+    <a href="faq.html">FAQ</a>
     <a href="contribute.html">Contribute</a>
   </nav>
 </header>
 <main>
   <h1>Data</h1>
   <p class="lede">Sources, datasets and empirical anchors. Historical data is distinguished from forecasts and illustrative model inputs.</p>
+
+  <div class="note" id="quick-answer"><strong>Quick answer:</strong> Australian empirical anchors include 2025–26 net debt of 34.8% of GDP, public debt interest of 1.7% of GDP, a 2024 labour share of 47.9%, an income Gini of 0.300 and a wealth Gini of 0.606. Sovereign wealth benchmarks include Alaska Permanent Fund 42-year real return of 6.06% and Norway GPFG 2024 return of 13.1%.</div>
 
   <h2>Australia reference baseline</h2>
   <p>The first reference economy is Australia. This is not because CPG is an Australian-only framework, but because a credible starting point needs documented real-world anchors. Data lives in <code>data/baseline-au.json</code>; benchmarks live in <code>data/benchmarks.json</code>.</p>

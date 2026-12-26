@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="css/style.css">
 
+  
   <title>Methodology — CPG Economic Laboratory</title>
-  <meta name="description" content="Accounting identities, baseline assumptions, exclusions, failure conditions and reproducibility rules for the CPG Economic Laboratory.">
+  <meta name="description" content="Accounting identities, baseline assumptions, exclusions, failure conditions, glossary and reproducibility rules for the CPG Economic Laboratory.">
   <meta name="robots" content="index,follow">
+  <meta name="author" content="Ylia Callan">
   <meta name="theme-color" content="#1f5c2e">
   <link rel="canonical" href="https://traffictorch.github.io/cpg-economic-laboratory/methodology.html">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -16,8 +18,9 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta property="og:site_name" content="CPG Economic Laboratory">
   <meta property="og:type" content="article">
+  <meta property="og:locale" content="en_AU">
   <meta property="og:title" content="Methodology — CPG Economic Laboratory">
-  <meta property="og:description" content="Accounting identities, baseline assumptions, exclusions, failure conditions and reproducibility rules for the CPG Economic Laboratory.">
+  <meta property="og:description" content="Accounting identities, baseline assumptions, exclusions, failure conditions, glossary and reproducibility rules for the CPG Economic Laboratory.">
   <meta property="og:url" content="https://traffictorch.github.io/cpg-economic-laboratory/methodology.html">
   <meta property="og:image" content="https://traffictorch.github.io/cpg-economic-laboratory/cpg-economic-laboratory.png">
   <meta property="og:image:width" content="1200">
@@ -25,9 +28,9 @@
   <meta property="og:image:alt" content="Collective Prosperity Governance — CPG Economic Laboratory">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Methodology — CPG Economic Laboratory">
-  <meta name="twitter:description" content="Accounting identities, baseline assumptions, exclusions, failure conditions and reproducibility rules for the CPG Economic Laboratory.">
+  <meta name="twitter:description" content="Accounting identities, baseline assumptions, exclusions, failure conditions, glossary and reproducibility rules for the CPG Economic Laboratory.">
   <meta name="twitter:image" content="https://traffictorch.github.io/cpg-economic-laboratory/cpg-economic-laboratory.png">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"CPG Economic Laboratory Methodology","url":"https://traffictorch.github.io/cpg-economic-laboratory/methodology.html"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://traffictorch.github.io/cpg-economic-laboratory/#website","url":"https://traffictorch.github.io/cpg-economic-laboratory/","name":"CPG Economic Laboratory","description":"Open-source economic modelling and experimentation platform for Collective Prosperity Governance, with six interactive simulators and 54 reproducible tests.","inLanguage":"en","author":{"@id":"https://traffictorch.github.io/cpg-economic-laboratory/#author"},"publisher":{"@id":"https://traffictorch.github.io/cpg-economic-laboratory/#author"}},{"@type":"Person","@id":"https://traffictorch.github.io/cpg-economic-laboratory/#author","name":"Ylia Callan","url":"https://traffictorch.github.io/cpg-economic-laboratory/book.html","jobTitle":"Author and independent researcher","description":"Author of Collective Prosperity Governance: Reimagining Wealth, Work and Society in the Age of AI and Automation and creator of the CPG Economic Laboratory."},{"@type":"BreadcrumbList","@id":"https://traffictorch.github.io/cpg-economic-laboratory/methodology.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://traffictorch.github.io/cpg-economic-laboratory/"},{"@type":"ListItem","position":2,"name":"Methodology","item":"https://traffictorch.github.io/cpg-economic-laboratory/methodology.html"}]},{"@type":"TechArticle","@id":"https://traffictorch.github.io/cpg-economic-laboratory/methodology.html#article","headline":"CPG Economic Laboratory Methodology","url":"https://traffictorch.github.io/cpg-economic-laboratory/methodology.html","description":"Accounting identities, assumptions, limitations and verification rules for the CPG Economic Laboratory.","author":{"@id":"https://traffictorch.github.io/cpg-economic-laboratory/#author"},"datePublished":"2026-12-26","dateModified":"2026-12-26","isPartOf":{"@id":"https://traffictorch.github.io/cpg-economic-laboratory/#website"},"license":"https://opensource.org/licenses/MIT","about":{"@type":"Thing","name":"Collective Prosperity Governance"}},{"@type":"DefinedTermSet","@id":"https://traffictorch.github.io/cpg-economic-laboratory/methodology.html#glossary","name":"CPG Key Definitions","description":"Glossary of core terms used in Collective Prosperity Governance and the CPG Economic Laboratory.","url":"https://traffictorch.github.io/cpg-economic-laboratory/methodology.html#glossary","hasDefinedTerm":[{"@type":"DefinedTerm","name":"Collective Prosperity Governance (CPG)","description":"An institutional framework combining shared productive wealth, shared prosperity and democratic governance so that expanding productive capacity also expands the common wealth of society.","inDefinedTermSet":"https://traffictorch.github.io/cpg-economic-laboratory/methodology.html#glossary"},{"@type":"DefinedTerm","name":"Public equity portfolio (Sovereign Prosperity Fund)","description":"A publicly owned portfolio of productive assets — such as energy, grids, land, compute, data infrastructure and public-interest AI — that earns investment returns and can distribute income to the public budget.","inDefinedTermSet":"https://traffictorch.github.io/cpg-economic-laboratory/methodology.html#glossary"},{"@type":"DefinedTerm","name":"Primary fiscal balance","description":"Tax revenue plus distributed investment income plus productivity savings minus public spending and new public investment, calculated before interest payments on public debt.","inDefinedTermSet":"https://traffictorch.github.io/cpg-economic-laboratory/methodology.html#glossary"},{"@type":"DefinedTerm","name":"Distribution rate (d)","description":"The share of annual investment return distributed to the public budget rather than retained and reinvested in the fund. The baseline is 50%.","inDefinedTermSet":"https://traffictorch.github.io/cpg-economic-laboratory/methodology.html#glossary"},{"@type":"DefinedTerm","name":"Capital-tax capture (θ)","description":"The proportion of the assumed capital income tax base effectively captured by the tax system, reflecting avoidance, profit shifting, international mobility or other limitations. θ = 1 means full capture.","inDefinedTermSet":"https://traffictorch.github.io/cpg-economic-laboratory/methodology.html#glossary"},{"@type":"DefinedTerm","name":"Public net worth","description":"Public equity assets minus public debt liabilities. The model tracks both gross equity and net worth because borrowing to acquire assets creates interest costs and risk.","inDefinedTermSet":"https://traffictorch.github.io/cpg-economic-laboratory/methodology.html#glossary"},{"@type":"DefinedTerm","name":"Additionality","description":"Economic activity that public investment creates or enables which would not otherwise have occurred, or improved terms on which it occurs. Public capital that merely replaces available private capital may assume risk without adequate additional return.","inDefinedTermSet":"https://traffictorch.github.io/cpg-economic-laboratory/methodology.html#glossary"},{"@type":"DefinedTerm","name":"Labour income share","description":"The fraction of national income accruing to labour rather than capital. The Australian empirical anchor used for context is 47.9% in 2024, down from 52.4% in 1980.","inDefinedTermSet":"https://traffictorch.github.io/cpg-economic-laboratory/methodology.html#glossary"},{"@type":"DefinedTerm","name":"Income Gini vs wealth Gini","description":"Measures of inequality on a 0–1 scale. The Australian empirical context used in the distribution simulator is household income Gini ~0.300 and household wealth Gini ~0.606.","inDefinedTermSet":"https://traffictorch.github.io/cpg-economic-laboratory/methodology.html#glossary"},{"@type":"DefinedTerm","name":"Integrated Economic Stress Test","description":"The sixth CPG module, which connects the equity, revenue, automation, distribution and governance mechanisms in a single loop and compares baseline versus simultaneously shocked paths.","inDefinedTermSet":"https://traffictorch.github.io/cpg-economic-laboratory/methodology.html#glossary"}]}]}</script>
 </head>
 <body>
 <header>
@@ -37,12 +40,15 @@
     <a href="methodology.html">Methodology</a>
     <a href="data.html">Data</a>
     <a href="research.html">Research</a>
+    <a href="faq.html">FAQ</a>
     <a href="contribute.html">Contribute</a>
   </nav>
 </header>
 <main>
   <h1>Methodology</h1>
   <p class="lede">How the CPG Economic Laboratory calculates its results, what it assumes, and what it cannot know.</p>
+
+  <div class="note" id="quick-answer"><strong>Quick answer:</strong> The CPG Economic Laboratory uses explicit accounting identities: total investment return equals distributed income plus retained income, and only distributed income counts as recurring public revenue. Baseline assumptions are illustrative and can fail under adverse scenarios such as low returns, high debt interest, falling labour share or low capital-tax capture.</div>
 
   <h2>Purpose and limits</h2>
   <p>This laboratory presents simplified fiscal and economic models of Collective Prosperity Governance (CPG). Its purpose is to make the financial assumptions visible and test how public equity, investment returns, taxation and productivity improvements might interact over time.</p>
@@ -127,6 +133,33 @@ Public net worth             N = E &minus; D</code></pre>
 
   <h2>Version and provenance</h2>
   <p>Version 1.0, published 26 December 2026. Companion to <em>Collective Prosperity Governance: Reimagining Wealth, Work and Society in the Age of AI and Automation</em> by Ylia Callan, especially Appendix B (Fiscal Modelling Framework and Sensitivity Analysis). Independent research project, not an official government economic model. MIT licence.</p>
+
+  <section id="glossary">
+    <h2>Glossary of key definitions</h2>
+    <p>Core terms used in the book and the six simulators. Machine-readable definitions are published in <a href="data/definitions.json"><code>data/definitions.json</code></a>.</p>
+    <dl>
+      <dt>Collective Prosperity Governance (CPG)</dt>
+      <dd>An institutional framework combining shared productive wealth, shared prosperity and democratic governance so that expanding productive capacity also expands the common wealth of society.</dd>
+      <dt>Public equity portfolio (Sovereign Prosperity Fund)</dt>
+      <dd>A publicly owned portfolio of productive assets — such as energy, grids, land, compute, data infrastructure and public-interest AI — that earns investment returns and can distribute income to the public budget.</dd>
+      <dt>Primary fiscal balance</dt>
+      <dd>Tax revenue plus distributed investment income plus productivity savings minus public spending and new public investment, calculated before interest payments on public debt.</dd>
+      <dt>Distribution rate (d)</dt>
+      <dd>The share of annual investment return distributed to the public budget rather than retained and reinvested in the fund. The baseline is 50%.</dd>
+      <dt>Capital-tax capture (θ)</dt>
+      <dd>The proportion of the assumed capital income tax base effectively captured by the tax system, reflecting avoidance, profit shifting, international mobility or other limitations. θ = 1 means full capture.</dd>
+      <dt>Public net worth</dt>
+      <dd>Public equity assets minus public debt liabilities. The model tracks both gross equity and net worth because borrowing to acquire assets creates interest costs and risk.</dd>
+      <dt>Additionality</dt>
+      <dd>Economic activity that public investment creates or enables which would not otherwise have occurred, or improved terms on which it occurs. Public capital that merely replaces available private capital may assume risk without adequate additional return.</dd>
+      <dt>Labour income share</dt>
+      <dd>The fraction of national income accruing to labour rather than capital. The Australian empirical anchor used for context is 47.9% in 2024, down from 52.4% in 1980.</dd>
+      <dt>Income Gini vs wealth Gini</dt>
+      <dd>Measures of inequality on a 0–1 scale. The Australian empirical context used in the distribution simulator is household income Gini ~0.300 and household wealth Gini ~0.606.</dd>
+      <dt>Integrated Economic Stress Test</dt>
+      <dd>The sixth CPG module, which connects the equity, revenue, automation, distribution and governance mechanisms in a single loop and compares baseline versus simultaneously shocked paths.</dd>
+    </dl>
+  </section>
 </main>
 <footer>
   <p>Open source, MIT licence, independent research project, not an official government economic model.</p>

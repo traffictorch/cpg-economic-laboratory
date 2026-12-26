@@ -1,0 +1,46 @@
+{
+  "name": "CPG Key Definitions",
+  "description": "Glossary of core terms used in Collective Prosperity Governance and the CPG Economic Laboratory.",
+  "terms": [
+    {
+      "term": "Collective Prosperity Governance (CPG)",
+      "definition": "An institutional framework combining shared productive wealth, shared prosperity and democratic governance so that expanding productive capacity also expands the common wealth of society."
+    },
+    {
+      "term": "Public equity portfolio (Sovereign Prosperity Fund)",
+      "definition": "A publicly owned portfolio of productive assets — such as energy, grids, land, compute, data infrastructure and public-interest AI — that earns investment returns and can distribute income to the public budget."
+    },
+    {
+      "term": "Primary fiscal balance",
+      "definition": "Tax revenue plus distributed investment income plus productivity savings minus public spending and new public investment, calculated before interest payments on public debt."
+    },
+    {
+      "term": "Distribution rate (d)",
+      "definition": "The share of annual investment return distributed to the public budget rather than retained and reinvested in the fund. The baseline is 50%."
+    },
+    {
+      "term": "Capital-tax capture (θ)",
+      "definition": "The proportion of the assumed capital income tax base effectively captured by the tax system, reflecting avoidance, profit shifting, international mobility or other limitations. θ = 1 means full capture."
+    },
+    {
+      "term": "Public net worth",
+      "definition": "Public equity assets minus public debt liabilities. The model tracks both gross equity and net worth because borrowing to acquire assets creates interest costs and risk."
+    },
+    {
+      "term": "Additionality",
+      "definition": "Economic activity that public investment creates or enables which would not otherwise have occurred, or improved terms on which it occurs. Public capital that merely replaces available private capital may assume risk without adequate additional return."
+    },
+    {
+      "term": "Labour income share",
+      "definition": "The fraction of national income accruing to labour rather than capital. The Australian empirical anchor used for context is 47.9% in 2024, down from 52.4% in 1980."
+    },
+    {
+      "term": "Income Gini vs wealth Gini",
+      "definition": "Measures of inequality on a 0–1 scale. The Australian empirical context used in the distribution simulator is household income Gini ~0.300 and household wealth Gini ~0.606."
+    },
+    {
+      "term": "Integrated Economic Stress Test",
+      "definition": "The sixth CPG module, which connects the equity, revenue, automation, distribution and governance mechanisms in a single loop and compares baseline versus simultaneously shocked paths."
+    }
+  ]
+}

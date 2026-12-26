@@ -59,3 +59,11 @@ competing scenarios.
 A companion to *Collective Prosperity Governance: Reimagining Wealth, Work and
 Society in the Age of AI and Automation* by Ylia Callan. Independent research
 project, not an official government economic model.
+
+## SEO and AEO
+
+- `llms.txt` — answer-engine discovery index.
+- `sitemap.xml` and `robots.txt` — search and AI crawler guidance.
+- `faq.html` + `data/faq.json` — FAQPage schema and citable answers.
+- `data/definitions.json` — DefinedTermSet glossary rendered on methodology.html.
+- `scripts/apply-seo-aeo.mjs` — reusable script to regenerate metadata, JSON-LD @graph, quick answers, nav links and sitemap.

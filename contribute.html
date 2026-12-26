@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="css/style.css">
 
+  
   <title>Contribute &amp; Challenge CPG — CPG Economic Laboratory</title>
   <meta name="description" content="Reproducible failure scenarios and open-source contribution guidelines for testing and challenging Collective Prosperity Governance.">
   <meta name="robots" content="index,follow">
+  <meta name="author" content="Ylia Callan">
   <meta name="theme-color" content="#1f5c2e">
   <link rel="canonical" href="https://traffictorch.github.io/cpg-economic-laboratory/contribute.html">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -16,6 +18,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta property="og:site_name" content="CPG Economic Laboratory">
   <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_AU">
   <meta property="og:title" content="Contribute &amp; Challenge CPG — CPG Economic Laboratory">
   <meta property="og:description" content="Reproducible failure scenarios and open-source contribution guidelines for testing and challenging Collective Prosperity Governance.">
   <meta property="og:url" content="https://traffictorch.github.io/cpg-economic-laboratory/contribute.html">
@@ -27,7 +30,7 @@
   <meta name="twitter:title" content="Contribute &amp; Challenge CPG — CPG Economic Laboratory">
   <meta name="twitter:description" content="Reproducible failure scenarios and open-source contribution guidelines for testing and challenging Collective Prosperity Governance.">
   <meta name="twitter:image" content="https://traffictorch.github.io/cpg-economic-laboratory/cpg-economic-laboratory.png">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Contribute and Challenge CPG","url":"https://traffictorch.github.io/cpg-economic-laboratory/contribute.html"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://traffictorch.github.io/cpg-economic-laboratory/#website","url":"https://traffictorch.github.io/cpg-economic-laboratory/","name":"CPG Economic Laboratory","description":"Open-source economic modelling and experimentation platform for Collective Prosperity Governance, with six interactive simulators and 54 reproducible tests.","inLanguage":"en","author":{"@id":"https://traffictorch.github.io/cpg-economic-laboratory/#author"},"publisher":{"@id":"https://traffictorch.github.io/cpg-economic-laboratory/#author"}},{"@type":"Person","@id":"https://traffictorch.github.io/cpg-economic-laboratory/#author","name":"Ylia Callan","url":"https://traffictorch.github.io/cpg-economic-laboratory/book.html","jobTitle":"Author and independent researcher","description":"Author of Collective Prosperity Governance: Reimagining Wealth, Work and Society in the Age of AI and Automation and creator of the CPG Economic Laboratory."},{"@type":"BreadcrumbList","@id":"https://traffictorch.github.io/cpg-economic-laboratory/contribute.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://traffictorch.github.io/cpg-economic-laboratory/"},{"@type":"ListItem","position":2,"name":"Contribute","item":"https://traffictorch.github.io/cpg-economic-laboratory/contribute.html"}]},{"@type":"WebPage","@id":"https://traffictorch.github.io/cpg-economic-laboratory/contribute.html#webpage","url":"https://traffictorch.github.io/cpg-economic-laboratory/contribute.html","name":"Contribute and Challenge CPG","description":"Reproducible failure scenarios and contribution instructions for the CPG Economic Laboratory.","isPartOf":{"@id":"https://traffictorch.github.io/cpg-economic-laboratory/#website"},"author":{"@id":"https://traffictorch.github.io/cpg-economic-laboratory/#author"}},{"@type":"HowTo","@id":"https://traffictorch.github.io/cpg-economic-laboratory/contribute.html#howto","name":"How to challenge and contribute to CPG","description":"Steps to fork, modify, test and submit improvements or competing scenarios to the CPG Economic Laboratory.","step":[{"@type":"HowToStep","position":1,"name":"Fork the repository","text":"Fork traffictorch/cpg-economic-laboratory on GitHub."},{"@type":"HowToStep","position":2,"name":"Change assumptions or add models","text":"Edit pure calculation modules in js/engine/ and add matching tests in tests/."},{"@type":"HowToStep","position":3,"name":"Introduce alternative theories","text":"Add a new module page under models/ and document its identities on methodology.html."},{"@type":"HowToStep","position":4,"name":"Upload alternative datasets","text":"Add JSON files under data/ with source, date, definition and adjustments documented."},{"@type":"HowToStep","position":5,"name":"Submit corrections or scenarios","text":"Open an issue or pull request explaining the assumption, arithmetic and outcome."}]}]}</script>
 </head>
 <body>
 <header>
@@ -37,12 +40,15 @@
     <a href="methodology.html">Methodology</a>
     <a href="data.html">Data</a>
     <a href="research.html">Research</a>
+    <a href="faq.html">FAQ</a>
     <a href="contribute.html">Contribute</a>
   </nav>
 </header>
 <main>
   <h1>Contribute &amp; Challenge CPG</h1>
   <p class="lede">The platform is designed to discover whether, where and under what conditions CPG works better than alternatives &mdash; not to prove that it does.</p>
+
+  <div class="note" id="quick-answer"><strong>Quick answer:</strong> Anyone can fork the MIT-licensed repository, edit pure calculation modules in js/engine/ with matching tests, or reproduce failure scenarios on this page — including low capital-tax capture (theta = 50%), a 30% portfolio loss, weak institutions, a captured fund, or an integrated perfect storm.</div>
 
   <h2>Challenge CPG: reproducible failure scenarios</h2>
   <p>You can test whether the framework fails by setting the parameters below in the relevant simulator. If a scenario shows CPG underperforming, that is a contribution.</p>
@@ -56,7 +62,7 @@
     <tr><td>What if capital income escapes tax?</td><td>Public Revenue</td><td>Capital-tax capture &theta; = 50% (produces ~&minus;4.41% primary balance)</td></tr>
   </table>
 
-  <h2>How to contribute</h2>
+  <h2 id="how-to-contribute">How to contribute</h2>
   <ol>
     <li><strong>Fork the repository</strong>: <code>github.com/traffictorch/cpg-economic-laboratory</code>.</li>
     <li><strong>Change assumptions or add models</strong>: edit pure calculation modules in <code>js/engine/</code> and add matching tests in <code>tests/</code>.</li>

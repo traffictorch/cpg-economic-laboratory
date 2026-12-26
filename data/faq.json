@@ -1,0 +1,55 @@
+{
+  "title": "Frequently Asked Questions — CPG Economic Laboratory",
+  "description": "Concise, citable answers about Collective Prosperity Governance, the book by Ylia Callan, and the six open-source economic simulators.",
+  "quickAnswer": "This FAQ provides direct answers about Collective Prosperity Governance (CPG), the free book PDF by Ylia Callan, the three pillars of CPG, the baseline and failure results of the Appendix B fiscal model, and how anyone can fork or challenge the open-source simulators.",
+  "faqs": [
+    {
+      "q": "What is Collective Prosperity Governance (CPG)?",
+      "a": "Collective Prosperity Governance (CPG) is a mixed-economy institutional framework proposed by Ylia Callan. It uses public equity in strategic productive infrastructure — such as energy, grids, land, compute and data infrastructure — so that returns can fund public services, income security and opportunity, while transparent oversight and democratic accountability prevent capture. It is an incremental institutional evolution, not central planning."
+    },
+    {
+      "q": "What are the three pillars of CPG?",
+      "a": "The three pillars are: (1) shared productive wealth — public participation in strategic productive assets; (2) shared prosperity — returns from those assets fund services, security and opportunity, giving the commonwealth a balance sheet rather than only a budget; and (3) democratic governance — transparency, independent audit, accountability and anti-capture safeguards for public assets."
+    },
+    {
+      "q": "Does CPG mean nationalising the whole economy or central planning?",
+      "a": "No. CPG proposes public ownership of a strategic share of productive infrastructure alongside private enterprise. Businesses, investors and entrepreneurs continue to operate and compete. Where the public co-invests in land, grid connections or energy generation associated with private projects such as AI data centres, it receives public equity or royalties rather than simply providing an unrecovered subsidy."
+    },
+    {
+      "q": "What does the Public Equity Simulator compare?",
+      "a": "It compares a conventional subsidy (capital contributed with no financial return), public equity without reinvestment, and CPG reinvestment (returns split between budget distribution and fund retention). It also supports debt-financed variants and loss years, and reports closing public equity and public net worth (equity minus compounded debt)."
+    },
+    {
+      "q": "What does the Appendix B fiscal model show in the baseline?",
+      "a": "Under illustrative 30-year assumptions — 1.5% real GDP growth, 5% real annual return, 50% distribution rate, 10% initial equity and 1% annual investment — public equity reaches about 47.6% of GDP, distributed income about 1.19% of GDP, and the primary balance moves from roughly −0.25% to about +0.36% to +0.39% of GDP."
+    },
+    {
+      "q": "What happens if capital income is not effectively captured by tax (θ = 50%)?",
+      "a": "In the low-capture scenario, where only half of the assumed capital income tax base is effectively captured, the year-30 primary balance falls to approximately −4.41% of GDP. Public equity distributions (~1.19% of GDP) are not large enough to offset the lost capital-tax revenue, which is why CPG relies on complementary funding mechanisms."
+    },
+    {
+      "q": "Why does the model distinguish distributed and retained investment returns?",
+      "a": "An investment return is not automatically government revenue. A public fund can distribute part of its return to the budget (counted as recurring income) and retain or reinvest part to grow the asset base. Counting the same dollar both as spendable revenue and as fund growth would double-count it; the model includes only distributed income in the primary fiscal balance."
+    },
+    {
+      "q": "What does the Integrated Economic Stress Test model?",
+      "a": "It connects the equity, revenue, automation, distribution and governance mechanisms in one year-by-year loop and compares a baseline path with a stressed path starting from identical conditions. Shocks include recession GDP drop, post-shock growth drag, asset crash, return haircut, falling capital-tax capture, interest-rate shock, automation displacement, governance stress and automatic stabiliser spending."
+    },
+    {
+      "q": "Are the CPG Economic Laboratory simulations forecasts?",
+      "a": "No. They are illustrative arithmetic models under explicit assumptions. They exclude stochastic volatility, inflation dynamics, general-equilibrium effects, behavioural responses and political risk probabilities. They are designed to expose mechanisms and failure conditions — not to predict future economic outcomes."
+    },
+    {
+      "q": "How can researchers test or challenge CPG?",
+      "a": "Fork the MIT-licensed repository on GitHub, edit the pure calculation modules in js/engine/ with matching tests in tests/, upload alternative datasets under data/, or run preloaded failure scenarios on contribute.html — including low capital-tax capture, a 30% portfolio loss, weak institutions, a captured fund, or an integrated perfect storm."
+    },
+    {
+      "q": "Is the book free to read and how is it available?",
+      "a": "Yes. Collective Prosperity Governance: Reimagining Wealth, Work and Society in the Age of AI and Automation by Ylia Callan is available free as a downloadable PDF from book.html, alongside the six interactive models, methodology, data anchors and research findings."
+    },
+    {
+      "q": "Who created Collective Prosperity Governance and the Economic Laboratory?",
+      "a": "Ylia Callan authored Collective Prosperity Governance: Reimagining Wealth, Work and Society in the Age of AI and Automation and built the CPG Economic Laboratory as an independent, MIT-licensed open-source research project. It is not an official government economic model."
+    }
+  ]
+}

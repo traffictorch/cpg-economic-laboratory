@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="../css/style.css">
 
+  
   <title>02 · Public Revenue Simulator — CPG Economic Laboratory</title>
   <meta name="description" content="Simulate investment returns, capital-tax capture, labour-share decline, productivity savings and the primary fiscal balance.">
   <meta name="robots" content="index,follow">
+  <meta name="author" content="Ylia Callan">
   <meta name="theme-color" content="#1f5c2e">
   <link rel="canonical" href="https://traffictorch.github.io/cpg-economic-laboratory/models/public-revenue.html">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -16,6 +18,7 @@
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <meta property="og:site_name" content="CPG Economic Laboratory">
   <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_AU">
   <meta property="og:title" content="02 · Public Revenue Simulator — CPG Economic Laboratory">
   <meta property="og:description" content="Simulate investment returns, capital-tax capture, labour-share decline, productivity savings and the primary fiscal balance.">
   <meta property="og:url" content="https://traffictorch.github.io/cpg-economic-laboratory/models/public-revenue.html">
@@ -27,7 +30,7 @@
   <meta name="twitter:title" content="02 · Public Revenue Simulator — CPG Economic Laboratory">
   <meta name="twitter:description" content="Simulate investment returns, capital-tax capture, labour-share decline, productivity savings and the primary fiscal balance.">
   <meta name="twitter:image" content="https://traffictorch.github.io/cpg-economic-laboratory/cpg-economic-laboratory.png">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Public Revenue Simulator","applicationCategory":"EducationalApplication","url":"https://traffictorch.github.io/cpg-economic-laboratory/models/public-revenue.html"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://traffictorch.github.io/cpg-economic-laboratory/#website","url":"https://traffictorch.github.io/cpg-economic-laboratory/","name":"CPG Economic Laboratory","description":"Open-source economic modelling and experimentation platform for Collective Prosperity Governance, with six interactive simulators and 54 reproducible tests.","inLanguage":"en","author":{"@id":"https://traffictorch.github.io/cpg-economic-laboratory/#author"},"publisher":{"@id":"https://traffictorch.github.io/cpg-economic-laboratory/#author"}},{"@type":"Person","@id":"https://traffictorch.github.io/cpg-economic-laboratory/#author","name":"Ylia Callan","url":"https://traffictorch.github.io/cpg-economic-laboratory/book.html","jobTitle":"Author and independent researcher","description":"Author of Collective Prosperity Governance: Reimagining Wealth, Work and Society in the Age of AI and Automation and creator of the CPG Economic Laboratory."},{"@type":"BreadcrumbList","@id":"https://traffictorch.github.io/cpg-economic-laboratory/models/public-revenue.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://traffictorch.github.io/cpg-economic-laboratory/"},{"@type":"ListItem","position":2,"name":"02 · Public Revenue Simulator","item":"https://traffictorch.github.io/cpg-economic-laboratory/models/public-revenue.html"}]},{"@type":"WebApplication","@id":"https://traffictorch.github.io/cpg-economic-laboratory/models/public-revenue.html#app","name":"02 · Public Revenue Simulator","url":"https://traffictorch.github.io/cpg-economic-laboratory/models/public-revenue.html","description":"Simulate investment returns, capital-tax capture, labour-share decline, productivity savings and the primary fiscal balance.","applicationCategory":"EducationalApplication","applicationSubCategory":"Economic simulator","operatingSystem":"Any modern web browser","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@id":"https://traffictorch.github.io/cpg-economic-laboratory/#author"},"isPartOf":{"@id":"https://traffictorch.github.io/cpg-economic-laboratory/#website"}}]}</script>
 </head>
 <body>
 <header>
@@ -37,12 +40,15 @@
     <a href="../methodology.html">Methodology</a>
     <a href="../data.html">Data</a>
     <a href="../research.html">Research</a>
+    <a href="../faq.html">FAQ</a>
     <a href="../contribute.html">Contribute</a>
   </nav>
 </header>
 <main>
   <h1>02 &middot; Public Revenue Simulator</h1>
   <p class="lede">Examine how investment returns, capital taxation, labour-share decline and productivity savings interact in the public fiscal balance.</p>
+
+  <div class="note" id="quick-answer"><strong>Quick answer:</strong> Implements the Appendix B fiscal identities: GDP growth, labour-share decline, effective labour and capital taxes, capital-tax capture theta, distributed equity income, productivity savings, public spending and new investment. Baseline year-30 balance is ~+0.36% to +0.39% of GDP; low capture (theta = 50%) gives ~-4.41%.</div>
 
   <section class="controls">
     <label>Initial GDP index
