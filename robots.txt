@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://traffictorch.github.io/cpg-economic-laboratory/sitemap.xml
